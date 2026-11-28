@@ -10,7 +10,7 @@ import LoadingSpinner from "../../components/LoadingScreen";
 import AlertBox from "../../components/AlertBox";
 import "./SalkaPage.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faMinus } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faMinus, faBan } from "@fortawesome/free-solid-svg-icons";
 
 type SalkaView = "semester" | "weekly";
 
@@ -309,7 +309,7 @@ const SalkaPage: React.FC = () => {
                                             key={week.startDate}
                                         >
                                             <div className="salka-week-table-wrapper">
-                                                <table className="table table-bordered table-rounded salka-week-table">
+                                                <table className="table table-rounded  salka-week-table">
                                                     <tbody>
                                                         <tr>
                                                             <th>
@@ -325,6 +325,8 @@ const SalkaPage: React.FC = () => {
                                                         }).map((_, index) => {
                                                             const brother = week.brothers[index];
 
+                                                            const isLastRow = index === numberOfRows - 1;
+
                                                             return (
                                                                 <tr
                                                                     key={
@@ -332,43 +334,71 @@ const SalkaPage: React.FC = () => {
                                                                         ?? `${week.startDate}-${index}`
                                                                     }
                                                                 >
-                                                                    <td className="text-center align-middle">
-                                                                        {brother
-                                                                            ? `${brother.name} ${brother.surname}`
-                                                                            : "—"}
+                                                                    <td
+                                                                        className={
+                                                                            isLastRow
+                                                                                ? "salka-week-last-cell"
+                                                                                : "text-center align-middle"
+                                                                        }
+                                                                    >
+                                                                        <span className="salka-week-brother-name">
+                                                                            {brother
+                                                                                ? `${brother.name} ${brother.surname}`
+                                                                                : "—"}
+                                                                        </span>
+
+                                                                        {isLastRow && (
+                                                                            <div className="salka-week-action">
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className={
+                                                                                        isAssigned
+                                                                                            ? "btn btn-danger"
+                                                                                            : isFull
+                                                                                                ? "btn btn-warning"
+                                                                                                : "btn btn-success"
+                                                                                    }
+                                                                                    disabled={
+                                                                                        signupLoading
+                                                                                        || (
+                                                                                            !isAssigned
+                                                                                            && (!canSignUp || isFull)
+                                                                                        )
+                                                                                    }
+                                                                                    onClick={() => toggleSignup(week)}
+                                                                                    title={
+                                                                                        isAssigned
+                                                                                            ? "Wypisz się z dyżuru"
+                                                                                            : isFull
+                                                                                                ? "Komplet — nie można się zapisać"
+                                                                                                : "Zapisz się na dyżur"
+                                                                                    }
+                                                                                    aria-label={
+                                                                                        isAssigned
+                                                                                            ? "Wypisz się z dyżuru"
+                                                                                            : isFull
+                                                                                                ? "Komplet — nie można się zapisać"
+                                                                                                : "Zapisz się na dyżur"
+                                                                                    }
+                                                                                >
+                                                                                    <FontAwesomeIcon
+                                                                                        icon={
+                                                                                            isAssigned
+                                                                                                ? faMinus
+                                                                                                : isFull
+                                                                                                    ? faBan
+                                                                                                    : faPlus
+                                                                                        }
+                                                                                    />
+                                                                                </button>
+                                                                            </div>
+                                                                        )}
                                                                     </td>
                                                                 </tr>
                                                             );
                                                         })}
                                                     </tbody>
                                                 </table>
-
-                                                <div className="salka-week-action">
-                                                    <button
-                                                        type="button"
-                                                        className={
-                                                            isAssigned
-                                                                ? "btn btn-danger"
-                                                                : "btn btn-success"
-                                                        }
-                                                        disabled={signupDisabled}
-                                                        onClick={() => toggleSignup(week)}
-                                                        title={
-                                                            isAssigned
-                                                                ? "Wypisz się z dyżuru"
-                                                                : "Zapisz się na dyżur"
-                                                        }
-                                                        aria-label={
-                                                            isAssigned
-                                                                ? "Wypisz się z dyżuru"
-                                                                : "Zapisz się na dyżur"
-                                                        }
-                                                    >
-                                                        <FontAwesomeIcon
-                                                            icon={isAssigned ? faMinus : faPlus}
-                                                        />
-                                                    </button>
-                                                </div>
                                             </div>
                                         </article>
                                     );

@@ -113,8 +113,10 @@
 
 .salka-week-table {
     width: 100%;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0;
     table-layout: fixed;
+    border: none !important;
+    border-collapse: collapse;
 }
 
 .salka-week-table th {
@@ -123,20 +125,42 @@
     color: #fff;
     background-color: #212529;
     font-size: 1.05rem;
+    border: none;
+    border-bottom: 1px solid #dee2e6;
 }
 
 .salka-week-table td {
     padding: 0.65rem 0.75rem;
     overflow-wrap: anywhere;
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+    text-align: center;
+    vertical-align: middle;
 }
 
+.salka-week-table tr:last-child td {
+    border-bottom: none;
+}
 
-/* Mały przycisk zapisu / wypisania */
+/* Ostatni wiersz — miejsce na przycisk po prawej */
+
+.salka-week-last-cell {
+    position: relative;
+    padding-right: 48px !important;
+}
+
+.salka-week-brother-name {
+    display: block;
+    text-align: center;
+}
+
+/* Przycisk w ostatniej komórce */
 
 .salka-week-action {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 0.15rem;
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .salka-week-action button {
@@ -151,6 +175,15 @@
     border-radius: 6px;
 }
 
+/* Pełna lista — żółty przycisk pozostaje czytelny mimo disabled */
+
+.salka-week-action .btn-warning:disabled {
+    opacity: 1;
+    color: #212529;
+    background-color: #ffc107;
+    border-color: #ffc107;
+    cursor: not-allowed;
+}
 
 /* Statystyki */
 
@@ -169,7 +202,6 @@
     border-color: #f5c2c7;
     color: #842029;
 }
-
 
 /* Responsywność */
 
