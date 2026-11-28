@@ -1,0 +1,51 @@
+package org.verduttio.dominicanappbackend.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.verduttio.dominicanappbackend.dto.salka.SalkaSemesterDatesDTO;
+import org.verduttio.dominicanappbackend.dto.salka.SalkaSemesterPageDTO;
+import org.verduttio.dominicanappbackend.service.SalkaService;
+
+import java.time.LocalDate;
+
+@RestController
+@RequestMapping("/api/salka")
+public class SalkaController {
+
+    private final SalkaService salkaService;
+
+    public SalkaController(SalkaService salkaService) {
+        this.salkaService = salkaService;
+    }
+
+    @GetMapping("/semester")
+    public ResponseEntity<SalkaSemesterPageDTO> getSemesterPage() {
+        return ResponseEntity.ok(salkaService.getSemesterPage());
+    }
+
+    @PutMapping("/semester/dates")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_DZIEKAN', 'Dziekan')")
+    public ResponseEntity<Void> updateSemesterDates(
+            @RequestBody SalkaSemesterDatesDTO request
+    ) {
+        salkaService.updateSemesterDates(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/semester/{weekStart}/signup")
+    public ResponseEntity<Void> signUpForWeek(
+            @PathVariable LocalDate weekStart
+    ) {
+        salkaService.signUpForWeek(weekStart);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/semester/{weekStart}/signup")
+    public ResponseEntity<Void> cancelSignupForWeek(
+            @PathVariable LocalDate weekStart
+    ) {
+        salkaService.cancelSignupForWeek(weekStart);
+        return ResponseEntity.noContent().build();
+    }
+}

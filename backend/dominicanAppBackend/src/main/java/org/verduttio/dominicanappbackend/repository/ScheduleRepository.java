@@ -29,6 +29,18 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     @Query("SELECT s FROM Schedule s WHERE s.date >= :targetDate")
     List<Schedule> findSchedulesLaterOrInDay(@Param("targetDate") LocalDate targetDate);
 
+    @Query("""
+        SELECT s FROM Schedule s
+        WHERE s.task.id IN :taskIds
+          AND s.date BETWEEN :startDate AND :endDate
+        ORDER BY s.date ASC, s.id ASC
+        """)
+    List<Schedule> findAllByTaskIdsAndDateRange(
+            @Param("taskIds") List<Long> taskIds,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
+
     List<Schedule> findAllByUserId(Long userId);
 
     @Transactional

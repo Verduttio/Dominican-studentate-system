@@ -301,3 +301,30 @@ export interface WishesPageDTO {
 export interface WishesMenuStateDTO {
     visible: boolean;
 }
+
+export interface SalkaSemesterBrother {
+    userId: number;
+    name: string;
+    surname: string;
+}
+
+export interface SalkaSemesterWeek {
+    startDate: string;
+    endDate: string;
+    brothers: SalkaSemesterBrother[];
+}
+
+export interface SalkaSemesterUserStats {
+    userId: number;
+    name: string;
+    surname: string;
+    count: number;
+}
+
+export interface SalkaSemesterPageDTO {
+    semesterStart: string | null;
+    semesterEnd: string | null;
+    canManage: boolean;
+    weeks: SalkaSemesterWeek[];
+    statistics: SalkaSemesterUserStats[];
+}

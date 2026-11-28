@@ -1,0 +1,205 @@
+.salka-page {
+    width: 100%;
+    padding-bottom: 2rem;
+}
+
+.salka-view-switch {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 2rem;
+}
+
+.salka-settings {
+    max-width: 850px;
+    margin: 0 auto 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    background: #f8f9fa;
+}
+
+.salka-settings h4 {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.salka-dates-form {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.salka-date-field {
+    min-width: 190px;
+}
+
+.salka-date-field label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.salka-weeks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.salka-brother-label {
+    font-weight: 600;
+}
+
+.salka-week-action {
+    display: flex;
+    justify-content: center;
+}
+
+.salka-statistics {
+    margin-top: 2.5rem;
+    text-align: center;
+}
+
+.salka-statistics h3 {
+    margin-bottom: 1rem;
+}
+
+.salka-statistics-table-wrapper {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.salka-weekly-placeholder {
+    margin: 3rem auto;
+    max-width: 650px;
+    text-align: center;
+}
+
+/* Przełącznik widoków */
+
+.salka-view-switch .btn-outline-primary {
+    background-color: #fff;
+    color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.salka-view-switch .btn-outline-primary:hover {
+    background-color: #e7f1ff;
+    color: #0a58ca;
+}
+
+
+/* Układ tabel semestralnych */
+
+.salka-weeks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.salka-week-card {
+    min-width: 0;
+}
+
+.salka-week-table-wrapper {
+    width: 100%;
+}
+
+.salka-week-table {
+    width: 100%;
+    margin-bottom: 0.35rem;
+    table-layout: fixed;
+}
+
+.salka-week-table th {
+    padding: 0.65rem;
+    text-align: center;
+    color: #fff;
+    background-color: #212529;
+    font-size: 1.05rem;
+}
+
+.salka-week-table td {
+    padding: 0.65rem 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+
+/* Mały przycisk zapisu / wypisania */
+
+.salka-week-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.15rem;
+}
+
+.salka-week-action button {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+
+
+/* Statystyki */
+
+.salka-stat-count {
+    display: inline-block;
+    min-width: 3rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.salka-stat-count-zero {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+}
+
+
+/* Responsywność */
+
+@media (max-width: 768px) {
+    .salka-weeks-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .salka-weeks-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    .salka-settings {
+        padding: 1rem;
+    }
+
+    .salka-dates-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .salka-date-field {
+        width: 100%;
+    }
+
+    .salka-dates-form button {
+        width: 100%;
+    }
+}

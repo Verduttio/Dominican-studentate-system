@@ -29,6 +29,16 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     @Query("SELECT t FROM Task t WHERE t.supervisorRole.name = :supervisorName AND t.specialEvent IS NULL ORDER BY t.sortOrder ASC")
     List<Task> findTasksBySupervisorRoleName(String supervisorName);
 
+    @Query("""
+        SELECT t FROM Task t
+        WHERE t.nameAbbrev = :nameAbbrev
+          AND t.specialEvent IS NULL
+        ORDER BY t.id ASC
+        """)
+    List<Task> findAllRegularTasksByNameAbbrev(
+            @Param("nameAbbrev") String nameAbbrev
+    );
+
     @Modifying
     @Transactional
     @Query(value = "DELETE FROM task_allowed_roles WHERE role_id = :roleId", nativeQuery = true)
