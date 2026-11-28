@@ -824,7 +824,7 @@ const WishesPage: React.FC = () => {
                                     <span className="btn btn-sm btn-success py-1 px-2 flex-shrink-0">
                                         <FontAwesomeIcon icon={faPaperPlane} />
                                     </span>
-                                    <div>f
+                                    <div>
                                         <strong>Utwórz drafty</strong>
                                         <div className="text-muted">
                                             Tworzy wersje robocze w Gmailu, zaadresowane do właściwych odbiorców.
