@@ -17,7 +17,13 @@ import org.verduttio.dominicanappbackend.repository.GlobalSettingsRepository;
 import org.verduttio.dominicanappbackend.repository.ScheduleRepository;
 import org.verduttio.dominicanappbackend.repository.TaskRepository;
 import org.verduttio.dominicanappbackend.security.SecurityUtils;
+import org.verduttio.dominicanappbackend.domain.SalkaDuty;
+import org.verduttio.dominicanappbackend.dto.salka.SalkaWeeklyDutyAssignmentDTO;
+import org.verduttio.dominicanappbackend.dto.salka.SalkaWeeklyPageDTO;
+import org.verduttio.dominicanappbackend.repository.SalkaDutyRepository;
 
+import java.time.temporal.TemporalAdjusters;
+import java.util.Objects;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -49,16 +55,19 @@ public class SalkaService {
     private final GlobalSettingsRepository globalSettingsRepository;
     private final UserService userService;
 
+    private final SalkaDutyRepository salkaDutyRepository;
+
     public SalkaService(
             ScheduleRepository scheduleRepository,
             TaskRepository taskRepository,
             GlobalSettingsRepository globalSettingsRepository,
-            UserService userService
+            UserService userService, SalkaDutyRepository salkaDutyRepository
     ) {
         this.scheduleRepository = scheduleRepository;
         this.taskRepository = taskRepository;
         this.globalSettingsRepository = globalSettingsRepository;
         this.userService = userService;
+        this.salkaDutyRepository = salkaDutyRepository;
     }
 
     @Transactional(readOnly = true)
@@ -409,5 +418,338 @@ public class SalkaService {
 
     private String sortable(String value) {
         return value == null ? "" : value.toLowerCase(Locale.ROOT);
+    }
+
+    @Transactional(readOnly = true)
+    public SalkaWeeklyPageDTO getWeeklyPage(LocalDate requestedWeekStart) {
+
+        boolean canManage = canManageSalka();
+
+        User currentUser = SecurityUtils.getCurrentUser();
+
+        List<LocalDate> weekStarts;
+
+        Map<LocalDate, Map<Long, SalkaWeeklyPageDTO.Brother>> brothersByWeek =
+                new HashMap<>();
+
+        if (canManage) {
+            // Dziekan/admin widzi jeden tydzień — domyślnie aktualny.
+            LocalDate weekStart = requestedWeekStart != null
+                    ? requestedWeekStart
+                    : LocalDate.now().with(
+                    TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)
+            );
+
+            if (weekStart.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Tydzień musi rozpoczynać się w niedzielę"
+                );
+            }
+
+            weekStarts = List.of(weekStart);
+
+            brothersByWeek = getAssignedBrothersByWeek(
+                    weekStart,
+                    weekStart
+            );
+
+        } else {
+            // Zwykły brat widzi wszystkie tygodnie, do których jest przypisany.
+            LocalDate semesterStart = getSettingDate(SEMESTER_START_KEY);
+            LocalDate semesterEnd = getSettingDate(SEMESTER_END_KEY);
+
+            if (semesterStart == null
+                    || semesterEnd == null
+                    || semesterStart.isAfter(semesterEnd)) {
+
+                return new SalkaWeeklyPageDTO(
+                        false,
+                        List.of()
+                );
+            }
+
+            brothersByWeek = getAssignedBrothersByWeek(
+                    semesterStart,
+                    semesterEnd
+            );
+
+            weekStarts = brothersByWeek.entrySet().stream()
+                    .filter(entry ->
+                            entry.getValue().containsKey(currentUser.getId())
+                    )
+                    .map(Map.Entry::getKey)
+                    .sorted()
+                    .toList();
+        }
+
+        List<SalkaWeeklyPageDTO.Week> weeks = new ArrayList<>();
+
+        for (LocalDate weekStart : weekStarts) {
+
+            LocalDate weekEnd = weekStart.plusDays(6);
+
+            Map<Long, SalkaWeeklyPageDTO.Brother> assignedMap =
+                    brothersByWeek.getOrDefault(weekStart, Map.of());
+
+            List<SalkaWeeklyPageDTO.Brother> assignedBrothers =
+                    assignedMap.values().stream()
+                            .sorted(
+                                    Comparator
+                                            .comparing(
+                                                    (SalkaWeeklyPageDTO.Brother b)
+                                                            -> sortable(b.surname())
+                                            )
+                                            .thenComparing(
+                                                    b -> sortable(b.name())
+                                            )
+                            )
+                            .toList();
+
+            List<SalkaDuty> duties =
+                    salkaDutyRepository.findAllByDateBetweenOrderByDateAscPoraAsc(
+                            weekStart,
+                            weekEnd
+                    );
+
+            List<SalkaWeeklyPageDTO.Duty> dutyDTOs = duties.stream()
+                    .map(duty -> new SalkaWeeklyPageDTO.Duty(
+                            duty.getId(),
+                            duty.getDate(),
+                            duty.getPora(),
+                            duty.getUser().getId(),
+                            duty.getUser().getName(),
+                            duty.getUser().getSurname()
+                    ))
+                    .toList();
+
+            // Statystyki obejmują wszystkich przypisanych braci,
+            // niezależnie od tego, czy jest ich trzech, czterech, czy więcej.
+            List<SalkaWeeklyPageDTO.UserStats> statistics =
+                    assignedBrothers.stream()
+                            .map(brother -> {
+                                long count = duties.stream()
+                                        .filter(duty ->
+                                                duty.getUser().getId()
+                                                        .equals(brother.userId())
+                                        )
+                                        .count();
+
+                                return new SalkaWeeklyPageDTO.UserStats(
+                                        brother.userId(),
+                                        brother.name(),
+                                        brother.surname(),
+                                        count
+                                );
+                            })
+                            .toList();
+
+            weeks.add(new SalkaWeeklyPageDTO.Week(
+                    weekStart,
+                    weekEnd,
+                    assignedBrothers,
+                    dutyDTOs,
+                    statistics
+            ));
+        }
+
+        return new SalkaWeeklyPageDTO(
+                canManage,
+                weeks
+        );
+    }
+
+    private Map<LocalDate, Map<Long, SalkaWeeklyPageDTO.Brother>>
+    getAssignedBrothersByWeek(LocalDate startDate, LocalDate endDate) {
+
+        Task srTask = getRegularTaskByAbbrev(SR_ABBREV);
+        Task prTask = getRegularTaskByAbbrev(PR_ABBREV);
+
+        List<Schedule> entries =
+                scheduleRepository.findAllByTaskIdsAndDateRange(
+                        List.of(srTask.getId(), prTask.getId()),
+                        startDate,
+                        endDate.plusWeeks(1)
+                );
+
+        Map<LocalDate, Map<Long, SalkaWeeklyPageDTO.Brother>> result =
+                new HashMap<>();
+
+        for (Schedule entry : entries) {
+
+            LocalDate scheduleDate = entry.getDate();
+
+            if (scheduleDate.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                continue;
+            }
+
+            LocalDate weekStart;
+
+            if (entry.getTask().getId().equals(srTask.getId())) {
+                weekStart = scheduleDate;
+
+            } else if (entry.getTask().getId().equals(prTask.getId())) {
+                weekStart = scheduleDate.minusWeeks(1);
+
+            } else {
+                continue;
+            }
+
+            if (weekStart.isBefore(startDate) || weekStart.isAfter(endDate)) {
+                continue;
+            }
+
+            User user = entry.getUser();
+
+            SalkaWeeklyPageDTO.Brother brother =
+                    new SalkaWeeklyPageDTO.Brother(
+                            user.getId(),
+                            user.getName(),
+                            user.getSurname()
+                    );
+
+            result.computeIfAbsent(
+                    weekStart,
+                    ignored -> new LinkedHashMap<>()
+            ).putIfAbsent(user.getId(), brother);
+        }
+
+        return result;
+    }
+
+    @Transactional
+    public void assignWeeklyDuty(
+            LocalDate date,
+            Integer pora,
+            SalkaWeeklyDutyAssignmentDTO request
+    ) {
+        validateWeeklyDutyDateAndPora(date, pora);
+
+        if (date.getDayOfWeek() == DayOfWeek.SATURDAY && pora == 3) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Sobota wieczorem jest zablokowana"
+            );
+        }
+
+        User currentUser = SecurityUtils.getCurrentUser();
+        boolean canManage = canManageSalka();
+
+        Long requestedUserId = request == null ? null : request.userId();
+
+        if (!canManage
+                && requestedUserId != null
+                && !Objects.equals(requestedUserId, currentUser.getId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Możesz przypisać do komórki wyłącznie siebie"
+            );
+        }
+
+        User targetUser;
+
+        if (canManage && requestedUserId != null) {
+            targetUser = userService.getUserById(requestedUserId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Nie znaleziono użytkownika"
+                    ));
+        } else {
+            targetUser = currentUser;
+        }
+
+        if (!isEligibleBrother(targetUser)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Do dyżuru można przypisać wyłącznie aktywnego Brata"
+            );
+        }
+
+        LocalDate weekStart = date.with(
+                TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)
+        );
+
+        Map<Long, SalkaWeeklyPageDTO.Brother> assignedBrothers =
+                getAssignedBrothersByWeek(weekStart, weekStart)
+                        .getOrDefault(weekStart, Map.of());
+
+        if (!assignedBrothers.containsKey(targetUser.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Brat nie jest przypisany do tego tygodnia"
+            );
+        }
+
+        if (!canManage
+                && !assignedBrothers.containsKey(currentUser.getId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Nie jesteś przypisany do tego tygodnia"
+            );
+        }
+
+        if (salkaDutyRepository.existsByDateAndPora(date, pora)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ta komórka grafiku jest już zajęta"
+            );
+        }
+
+        SalkaDuty duty = new SalkaDuty();
+        duty.setDate(date);
+        duty.setPora(pora);
+        duty.setUser(targetUser);
+
+        salkaDutyRepository.save(duty);
+    }
+
+    @Transactional
+    public void removeWeeklyDuty(LocalDate date, Integer pora) {
+
+        validateWeeklyDutyDateAndPora(date, pora);
+
+        User currentUser = SecurityUtils.getCurrentUser();
+        boolean canManage = canManageSalka();
+
+        SalkaDuty duty = salkaDutyRepository.findByDateAndPora(date, pora)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Ta komórka jest już pusta"
+                ));
+
+        if (!canManage
+                && !Objects.equals(
+                duty.getUser().getId(),
+                currentUser.getId()
+        )) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Możesz usunąć tylko własny wpis"
+            );
+        }
+
+        salkaDutyRepository.delete(duty);
+    }
+
+    private void validateWeeklyDutyDateAndPora(
+            LocalDate date,
+            Integer pora
+    ) {
+        if (date == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Nieprawidłowa data"
+            );
+        }
+
+        if (pora == null || pora < 0 || pora > 3) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Nieprawidłowa pora dyżuru"
+            );
+        }
     }
 }

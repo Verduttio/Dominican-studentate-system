@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.*;
 import org.verduttio.dominicanappbackend.dto.salka.SalkaSemesterDatesDTO;
 import org.verduttio.dominicanappbackend.dto.salka.SalkaSemesterPageDTO;
 import org.verduttio.dominicanappbackend.service.SalkaService;
+import org.verduttio.dominicanappbackend.dto.salka.SalkaWeeklyDutyAssignmentDTO;
+import org.verduttio.dominicanappbackend.dto.salka.SalkaWeeklyPageDTO;
 
 import java.time.LocalDate;
 
@@ -46,6 +48,34 @@ public class SalkaController {
             @PathVariable LocalDate weekStart
     ) {
         salkaService.cancelSignupForWeek(weekStart);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/weekly")
+    public ResponseEntity<SalkaWeeklyPageDTO> getWeeklyPage(
+            @RequestParam(required = false) LocalDate weekStart
+    ) {
+        return ResponseEntity.ok(
+                salkaService.getWeeklyPage(weekStart)
+        );
+    }
+
+    @PutMapping("/weekly/{date}/{pora}")
+    public ResponseEntity<Void> assignWeeklyDuty(
+            @PathVariable LocalDate date,
+            @PathVariable Integer pora,
+            @RequestBody(required = false) SalkaWeeklyDutyAssignmentDTO request
+    ) {
+        salkaService.assignWeeklyDuty(date, pora, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/weekly/{date}/{pora}")
+    public ResponseEntity<Void> removeWeeklyDuty(
+            @PathVariable LocalDate date,
+            @PathVariable Integer pora
+    ) {
+        salkaService.removeWeeklyDuty(date, pora);
         return ResponseEntity.noContent().build();
     }
 }
