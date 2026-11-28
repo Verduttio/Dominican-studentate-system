@@ -16,7 +16,7 @@ import AlertBox from "../../components/AlertBox";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faPlus,
-    faMinus,
+    faTrash,
     faCheck,
     faXmark,
     faChevronLeft,
@@ -27,13 +27,13 @@ import {
 import "./WeeklySchedule.css";
 
 const WEEKDAYS = [
-    "Niedz.",
-    "Pon.",
-    "Wt.",
-    "Śr.",
-    "Czw.",
-    "Pt.",
-    "Sob."
+    "Niedziela",
+    "Poniedziałek",
+    "Wtorek",
+    "Środa",
+    "Czwartek",
+    "Piątek",
+    "Sobota"
 ];
 
 const PERIODS = [
@@ -84,7 +84,10 @@ const formatWeekRange = (startDate: string, endDate: string) => {
 const formatDayHeader = (date: string, dayIndex: number) => {
     const [, month, day] = date.split("-");
 
-    return `${WEEKDAYS[dayIndex]} ${day}.${month}`;
+    return {
+        name: WEEKDAYS[dayIndex],
+        date: `${day}.${month}`
+    };
 };
 
 const getWeekDates = (startDate: string) => {
@@ -164,7 +167,7 @@ const WeeklySchedule: React.FC = () => {
             return;
         }
 
-        let requestData: SalkaWeeklyDutyAssignmentDTO | null = null;
+        let requestData: SalkaWeeklyDutyAssignmentDTO = {};
 
         if (data.canManage) {
             if (!selectedUserId) {
@@ -285,7 +288,7 @@ const WeeklySchedule: React.FC = () => {
                             {data.canManage && (
                                 <button
                                     type="button"
-                                    className="btn btn-outline-secondary salka-weekly-nav-button"
+                                    className="btn btn-primary salka-weekly-nav-button"
                                     disabled={loadLoading}
                                     onClick={() =>
                                         loadData(addDays(week.startDate, -7))
@@ -297,17 +300,17 @@ const WeeklySchedule: React.FC = () => {
                                 </button>
                             )}
 
-                            <h3>
+                            <h1 className="entity-header">
                                 {formatWeekRange(
                                     week.startDate,
                                     week.endDate
                                 )}
-                            </h3>
+                            </h1>
 
                             {data.canManage && (
                                 <button
                                     type="button"
-                                    className="btn btn-outline-secondary salka-weekly-nav-button"
+                                    className="btn btn-primary salka-weekly-nav-button"
                                     disabled={loadLoading}
                                     onClick={() =>
                                         loadData(addDays(week.startDate, 7))
@@ -321,19 +324,25 @@ const WeeklySchedule: React.FC = () => {
                         </div>
 
                         <div className="salka-weekly-table-wrapper">
-                            <table className="table table-bordered salka-weekly-table">
+                            <table className="table table-rounded salka-weekly-table">
                                 <thead>
                                     <tr>
                                         <th scope="col">Dzień</th>
 
-                                        {dates.map((date, dayIndex) => (
-                                            <th
-                                                scope="col"
-                                                key={date}
-                                            >
-                                                {formatDayHeader(date, dayIndex)}
-                                            </th>
-                                        ))}
+                                        {dates.map((date, dayIndex) => {
+                                            const header = formatDayHeader(date, dayIndex);
+
+                                            return (
+                                                <th scope="col" key={date}>
+                                                    <div className="salka-weekly-day-name">
+                                                        {header.name}
+                                                    </div>
+                                                    <div className="salka-weekly-day-date">
+                                                        {header.date}
+                                                    </div>
+                                                </th>
+                                            );
+                                        })}
                                     </tr>
                                 </thead>
 
@@ -381,30 +390,37 @@ const WeeklySchedule: React.FC = () => {
                                                                 <FontAwesomeIcon icon={faLock} />
                                                             </span>
                                                         ) : duty ? (
-                                                            <div className="salka-weekly-cell-content">
-                                                                <span className="salka-weekly-cell-name">
-                                                                    {duty.name} {duty.surname}
-                                                                </span>
+                                                            canRemove ? (
+                                                                <button
+                                                                    type="button"
+                                                                    className="salka-weekly-cell-content salka-weekly-cell-remove"
+                                                                    disabled={mutationLoading}
+                                                                    onClick={() =>
+                                                                        removeDuty(
+                                                                            week,
+                                                                            date,
+                                                                            pora
+                                                                        )
+                                                                    }
+                                                                    title="Kliknij, aby usunąć wpis"
+                                                                    aria-label={`Usuń dyżur: ${duty.name} ${duty.surname}`}
+                                                                >
+                                                                    <span className="salka-weekly-cell-name">
+                                                                        {duty.name} {duty.surname}
+                                                                    </span>
 
-                                                                {canRemove && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="btn btn-danger salka-weekly-cell-action"
-                                                                        disabled={mutationLoading}
-                                                                        onClick={() =>
-                                                                            removeDuty(
-                                                                                week,
-                                                                                date,
-                                                                                pora
-                                                                            )
-                                                                        }
-                                                                        title="Usuń wpis"
-                                                                        aria-label={`Usuń dyżur: ${duty.name} ${duty.surname}`}
-                                                                    >
-                                                                        <FontAwesomeIcon icon={faMinus} />
-                                                                    </button>
-                                                                )}
-                                                            </div>
+                                                                    <FontAwesomeIcon
+                                                                        icon={faTrash}
+                                                                        className="salka-weekly-cell-trash"
+                                                                    />
+                                                                </button>
+                                                            ) : (
+                                                                <div className="salka-weekly-cell-content">
+                                                                    <span className="salka-weekly-cell-name">
+                                                                        {duty.name} {duty.surname}
+                                                                    </span>
+                                                                </div>
+                                                            )
                                                         ) : isEditorOpen && data.canManage ? (
                                                             <div className="salka-weekly-editor">
                                                                 <select
@@ -522,10 +538,10 @@ const WeeklySchedule: React.FC = () => {
 
                         {week.statistics.length > 0 && (
                             <section className="salka-weekly-statistics">
-                                <h4>Statystyki dyżurów</h4>
+                                <h1 className="entity-header">Statystyki dyżurów</h1>
 
                                 <div className="salka-weekly-statistics-wrapper">
-                                    <table className="table table-bordered table-sm mb-0 salka-weekly-statistics-table">
+                                    <table className="table  table-rounded table-sm mb-0 salka-weekly-statistics-table">
                                         <thead>
                                             <tr>
                                                 <th scope="col">Brat</th>
@@ -573,7 +589,7 @@ const WeeklySchedule: React.FC = () => {
 
             {data && data.weeks.length > 0 && (
                 <section className="salka-weekly-legend">
-                    <h4>Legenda</h4>
+                    <h1 className="entity-header">Legenda</h1>
                     <p className="text-muted mb-0">
                         Treść legendy dodamy później.
                     </p>

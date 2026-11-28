@@ -365,5 +365,5 @@ export interface SalkaWeeklyPageDTO {
 }
 
 export interface SalkaWeeklyDutyAssignmentDTO {
-    userId: number;
+    userId?: number;
 }
