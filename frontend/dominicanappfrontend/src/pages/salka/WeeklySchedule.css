@@ -250,18 +250,67 @@
 }
 
 
+
 /* Legenda */
 
 .salka-weekly-legend {
-    margin-top: 2rem;
-    padding: 1rem;
-    border-top: 1px solid #dee2e6;
+    margin-top: 2.5rem;
+    padding: 1.5rem clamp(1rem, 3vw, 2rem);
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(33, 37, 41, 0.06);
 }
 
-.salka-weekly-legend h4 {
-    font-size: 1.1rem;
+.salka-weekly-legend > .entity-header {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+.salka-weekly-legend-section {
+    margin-top: 1.5rem;
+}
+
+.salka-weekly-legend-section h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid #0d6efd;
+}
+
+.salka-weekly-legend-section ul {
+    padding-left: 1.4rem;
     margin-bottom: 0.5rem;
 }
+
+.salka-weekly-legend-section li {
+    line-height: 1.5;
+    margin-bottom: 0.4rem;
+}
+
+.salka-weekly-legend-duty {
+    margin-top: 1.2rem;
+}
+
+.salka-weekly-legend-duty h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.salka-weekly-legend-duty p {
+    margin-bottom: 0.5rem;
+}
+
+.salka-weekly-legend-contact {
+    margin-top: 1.5rem;
+    margin-bottom: 0;
+    padding-top: 1rem;
+    border-top: 1px solid #dee2e6;
+    font-weight: 600;
+}
+
 
 
 @media (max-width: 768px) {

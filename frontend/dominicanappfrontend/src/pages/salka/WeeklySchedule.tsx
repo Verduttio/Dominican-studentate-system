@@ -589,9 +589,144 @@ const WeeklySchedule: React.FC = () => {
 
             {data && data.weeks.length > 0 && (
                 <section className="salka-weekly-legend">
-                    <h1 className="entity-header">Legenda</h1>
-                    <p className="text-muted mb-0">
-                        Treść legendy dodamy później.
+                    <h1>Legenda</h1>
+
+                    <div className="salka-weekly-legend-section">
+                        <h2>Rzeczy na salce, które powinni uzupełniać salkowi tygodniowi</h2>
+
+                        <ul>
+                            <li>
+                                <strong>Mleko</strong> — z magazynu z nabiałami
+                                (tam, gdzie w niedziele jest dla nas ciasto).
+                            </li>
+                            <li>
+                                <strong>Miód, kakao, kawa zbożowa, sok malinowy i cukier</strong>
+                                {' '}— z suchego magazynu.
+                            </li>
+                            <li>
+                                <strong>Jabłka i cytryny</strong> — z lodówki w „Tesco”.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div className="salka-weekly-legend-section">
+                        <h2>Obowiązki salkowych tygodniowych</h2>
+
+                        <div className="salka-weekly-legend-duty">
+                            <h3>I. Dyżur poranny i popołudniowy</h3>
+                            <ul>
+                                <li>
+                                    Wyjęcie umytych naczyń ze zmywarki i odłożenie ich
+                                    na odpowiednie półki. Filiżanki do kawy stawiamy
+                                    na ekspresie do kawy.
+                                </li>
+                                <li>
+                                    Załadowanie brudnych naczyń do zmywarki
+                                    i jej uruchomienie.
+                                </li>
+                                <li>Sprzątanie i zmywanie blatów na salce.</li>
+                                <li>
+                                    Schowanie do odpowiednich szuflad suchych rzeczy
+                                    znajdujących się na suszarce (czarna płyta
+                                    po prawej stronie zlewu).
+                                </li>
+                                <li>
+                                    Uzupełnianie ręczników papierowych i serwetek,
+                                    mleka, syropu (wlanie go do butelki), jabłek,
+                                    cytryn, cukru, kawy zbożowej i kakao.
+                                </li>
+                                <li>Zgłaszanie salkowym braków lub usterek.</li>
+                            </ul>
+                        </div>
+
+                        <div className="salka-weekly-legend-duty">
+                            <h3>II. Dyżur przygotowania rekreacji zwykłej</h3>
+                            <p>Obowiązują wszystkie czynności wymienione w punkcie I, a ponadto:</p>
+                            <ul>
+                                <li>
+                                    Wyciągnięcie rzeczy z szarej szafy w kantorku
+                                    i przygotowanie z nich rekreacji popołudniowej.
+                                </li>
+                                <li>
+                                    Przygotowanie dodatkowej miski dla pełniących
+                                    oficja kuchenne i włożenie jej do drewnianej
+                                    skrzynki na lodówce.
+                                </li>
+                                <li>
+                                    <strong>W niedzielę:</strong> tylko przyniesienie
+                                    ciasta z kuchni oraz wyciągnięcie małych talerzy
+                                    i łyżeczek.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div className="salka-weekly-legend-duty">
+                            <h3>III. Dyżur wieczorny</h3>
+                            <p>Obowiązują wszystkie czynności wymienione w punkcie I, a ponadto:</p>
+                            <ul>
+                                <li>
+                                    Wyrzucenie śmieci, zwłaszcza biodegradowalnych
+                                    (kosze BIO oraz fusy po kawie).
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div className="salka-weekly-legend-duty">
+                            <h3>IV. Sprzątanie całego kompleksu salkowego</h3>
+                            <ul>
+                                <li>
+                                    Sprzątanie najlepiej przeprowadzić w sobotę.
+                                    Jeżeli z obiektywnych względów jest to niemożliwe,
+                                    można zrobić to w innym dniu — najlepiej pod
+                                    koniec tygodnia.
+                                </li>
+                                <li>Wymiana ręcznika materiałowego.</li>
+                                <li>Podlanie kwiatów.</li>
+                            </ul>
+                        </div>
+
+                        <div className="salka-weekly-legend-duty">
+                            <h3>V. Przygotowanie rekreacji uroczystej</h3>
+                            <ul>
+                                <li>
+                                    Wcześniejsze zrobienie zakupów. Proponuję nie
+                                    kupować suchych herbatników i krakersów, a także
+                                    lizaków i cukierków typu landrynka, ponieważ
+                                    nie cieszą się popularnością i długo schodzą.
+                                </li>
+                                <li>
+                                    Przygotowanie posiłków. Jeżeli korzystacie
+                                    z produktów znajdujących się w magazynkach,
+                                    pamiętajcie, że Panie zamykają magazynek około
+                                    godziny 14. Dlatego potrzebne produkty trzeba
+                                    przygotować wcześniej.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div className="salka-weekly-legend-duty">
+                            <h3>VI. Przygotowanie salki</h3>
+                            <ul>
+                                <li>
+                                    Zazwyczaj wystarczy przygotowanie 6 stołów,
+                                    ale trzeba być czujnym na zmiany liczebności
+                                    studentatu i odpowiednio na nie reagować.
+                                </li>
+                                <li>
+                                    <strong>Gdy nie ma alkoholu:</strong> wystarczy
+                                    5/4 sztuki Coli lub Pepsi i 4/3 sztuki soków.
+                                </li>
+                                <li>
+                                    <strong>Gdy jest alkohol:</strong> wystarczą
+                                    3 sztuki Coli lub Pepsi i 3 sztuki soków.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p className="salka-weekly-legend-contact">
+                        Jestem do Waszej dyspozycji! Gdybyście potrzebowali pomocy
+                        lub mieli pytania, zawsze możecie się do mnie zwrócić.
                     </p>
                 </section>
             )}
