@@ -1,0 +1,245 @@
+.salka-weekly {
+    width: 100%;
+    padding-bottom: 2rem;
+}
+
+.salka-weekly-week {
+    width: 100%;
+    margin-bottom: 2.5rem;
+}
+
+.salka-weekly-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.salka-weekly-header h3 {
+    margin: 0;
+    text-align: center;
+}
+
+.salka-weekly-nav-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.salka-weekly-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.salka-weekly-table {
+    width: 100%;
+    min-width: 950px;
+    margin-bottom: 0;
+    table-layout: fixed;
+}
+
+.salka-weekly-table th,
+.salka-weekly-table td {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.salka-weekly-table thead th {
+    padding: 0.7rem 0.35rem;
+    background-color: #212529;
+    color: #fff;
+    font-weight: 600;
+}
+
+.salka-weekly-table thead th:first-child {
+    width: 185px;
+}
+
+.salka-weekly-period {
+    width: 185px;
+    min-width: 185px;
+    padding: 0.75rem !important;
+    text-align: left !important;
+    background-color: #f8f9fa !important;
+    font-weight: 600;
+}
+
+.salka-weekly-cell {
+    position: relative;
+    height: 68px;
+    min-width: 100px;
+    padding: 0.4rem 2.2rem 0.4rem 0.4rem !important;
+}
+
+.salka-weekly-cell-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    width: 100%;
+}
+
+.salka-weekly-cell-name {
+    display: block;
+    width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.salka-weekly-cell-action {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+}
+
+.salka-weekly-cell-add {
+    width: 27px;
+    height: 27px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+.salka-weekly-cell-blocked {
+    background-color: #e9ecef !important;
+    color: #6c757d;
+}
+
+.salka-weekly-blocked-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+
+/* Edycja komórki przez dziekana/admina */
+
+.salka-weekly-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+}
+
+.salka-weekly-editor select {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.78rem;
+}
+
+.salka-weekly-editor-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+}
+
+.salka-weekly-editor-actions button {
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+}
+
+
+/* Statystyki poziome */
+
+.salka-weekly-statistics {
+    margin-top: 1.5rem;
+}
+
+.salka-weekly-statistics h4 {
+    margin-bottom: 0.75rem;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.salka-weekly-statistics-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.salka-weekly-statistics-table {
+    width: max-content;
+    min-width: 100%;
+    margin: 0 auto;
+}
+
+.salka-weekly-statistics-table th,
+.salka-weekly-statistics-table td {
+    padding: 0.55rem 0.8rem;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.salka-weekly-statistics-table thead th {
+    background-color: #f8f9fa;
+}
+
+.salka-weekly-stat-count {
+    display: inline-block;
+    min-width: 2.5rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.salka-weekly-stat-count-zero {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+}
+
+
+/* Legenda */
+
+.salka-weekly-legend {
+    margin-top: 2rem;
+    padding: 1rem;
+    border-top: 1px solid #dee2e6;
+}
+
+.salka-weekly-legend h4 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+
+@media (max-width: 768px) {
+    .salka-weekly-header {
+        gap: 0.6rem;
+    }
+
+    .salka-weekly-header h3 {
+        font-size: 1.2rem;
+    }
+
+    .salka-weekly-nav-button {
+        width: 30px;
+        height: 30px;
+    }
+
+    .salka-weekly-week {
+        margin-bottom: 2rem;
+    }
+}

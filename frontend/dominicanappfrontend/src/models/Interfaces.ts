@@ -328,3 +328,42 @@ export interface SalkaSemesterPageDTO {
     weeks: SalkaSemesterWeek[];
     statistics: SalkaSemesterUserStats[];
 }
+
+export interface SalkaWeeklyBrother {
+    userId: number;
+    name: string;
+    surname: string;
+}
+
+export interface SalkaWeeklyDuty {
+    id: number;
+    date: string;
+    pora: number;
+    userId: number;
+    name: string;
+    surname: string;
+}
+
+export interface SalkaWeeklyUserStats {
+    userId: number;
+    name: string;
+    surname: string;
+    count: number;
+}
+
+export interface SalkaWeeklyWeek {
+    startDate: string;
+    endDate: string;
+    brothers: SalkaWeeklyBrother[];
+    duties: SalkaWeeklyDuty[];
+    statistics: SalkaWeeklyUserStats[];
+}
+
+export interface SalkaWeeklyPageDTO {
+    canManage: boolean;
+    weeks: SalkaWeeklyWeek[];
+}
+
+export interface SalkaWeeklyDutyAssignmentDTO {
+    userId: number;
+}

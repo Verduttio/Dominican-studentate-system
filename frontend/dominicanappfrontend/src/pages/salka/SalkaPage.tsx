@@ -11,6 +11,7 @@ import AlertBox from "../../components/AlertBox";
 import "./SalkaPage.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faMinus, faBan } from "@fortawesome/free-solid-svg-icons";
+import WeeklySchedule from "./WeeklySchedule";
 
 type SalkaView = "semester" | "weekly";
 
@@ -453,13 +454,7 @@ const SalkaPage: React.FC = () => {
             )}
 
             {activeView === "weekly" && (
-                <div className="salka-weekly-placeholder">
-                    <h3>Grafik tygodniowy</h3>
-                    <p className="text-muted">
-                        Widok szczegółowych dyżurów tygodniowych przygotujemy
-                        w kolejnym etapie.
-                    </p>
-                </div>
+                <WeeklySchedule />
             )}
         </div>
     );
