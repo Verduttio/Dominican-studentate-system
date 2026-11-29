@@ -327,6 +327,110 @@ public class SalkaService {
         );
     }
 
+    @Transactional
+    public void assignBrotherToWeek(LocalDate weekStart, Long userId) {
+        validateWeekStart(weekStart);
+
+        User brother = userService.getUserById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Nie znaleziono użytkownika"
+                ));
+
+        if (!isEligibleBrother(brother)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Wybrany użytkownik nie jest aktywnym bratem"
+            );
+        }
+
+        Task srTask = getRegularTaskByAbbrev(SR_ABBREV);
+        Task prTask = getRegularTaskByAbbrev(PR_ABBREV);
+
+        LocalDate prDate = weekStart.plusWeeks(1);
+
+        List<Schedule> existingEntries =
+                scheduleRepository.findAllByTaskIdsAndDateRange(
+                        List.of(srTask.getId(), prTask.getId()),
+                        weekStart,
+                        prDate
+                );
+
+        boolean alreadyAssigned = existingEntries.stream()
+                .anyMatch(entry ->
+                        entry.getUser().getId().equals(brother.getId())
+                                && (
+                                (entry.getTask().getId().equals(srTask.getId())
+                                        && entry.getDate().equals(weekStart))
+                                        ||
+                                        (entry.getTask().getId().equals(prTask.getId())
+                                                && entry.getDate().equals(prDate))
+                        )
+                );
+
+        if (alreadyAssigned) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ten brat jest już przypisany do tego tygodnia"
+            );
+        }
+
+        scheduleRepository.saveAll(List.of(
+                new Schedule(srTask, brother, weekStart),
+                new Schedule(prTask, brother, prDate)
+        ));
+    }
+
+    @Transactional
+    public void removeBrotherFromWeek(LocalDate weekStart, Long userId) {
+        validateWeekStart(weekStart);
+
+        Task srTask = getRegularTaskByAbbrev(SR_ABBREV);
+        Task prTask = getRegularTaskByAbbrev(PR_ABBREV);
+
+        LocalDate prDate = weekStart.plusWeeks(1);
+
+        List<Schedule> existingEntries =
+                scheduleRepository.findAllByTaskIdsAndDateRange(
+                        List.of(srTask.getId(), prTask.getId()),
+                        weekStart,
+                        prDate
+                );
+
+        boolean hasAssignment = existingEntries.stream()
+                .anyMatch(entry ->
+                        entry.getUser().getId().equals(userId)
+                                && (
+                                (entry.getTask().getId().equals(srTask.getId())
+                                        && entry.getDate().equals(weekStart))
+                                        ||
+                                        (entry.getTask().getId().equals(prTask.getId())
+                                                && entry.getDate().equals(prDate))
+                        )
+                );
+
+        if (!hasAssignment) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ten brat nie jest przypisany do tego tygodnia"
+            );
+        }
+
+        scheduleRepository.deleteAllByUserIdAndTaskIdAndDateBetween(
+                userId,
+                srTask.getId(),
+                weekStart,
+                weekStart
+        );
+
+        scheduleRepository.deleteAllByUserIdAndTaskIdAndDateBetween(
+                userId,
+                prTask.getId(),
+                prDate,
+                prDate
+        );
+    }
+
     private void validateWeekStart(LocalDate weekStart) {
         if (weekStart == null || weekStart.getDayOfWeek() != DayOfWeek.SUNDAY) {
             throw new ResponseStatusException(

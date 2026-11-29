@@ -10,7 +10,13 @@ import LoadingSpinner from "../../components/LoadingScreen";
 import AlertBox from "../../components/AlertBox";
 import "./SalkaPage.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faMinus, faBan } from "@fortawesome/free-solid-svg-icons";
+import {
+    faPlus,
+    faMinus,
+    faBan,
+    faUserPlus,
+    faTrash
+} from "@fortawesome/free-solid-svg-icons";
 import WeeklySchedule from "./WeeklySchedule";
 
 type SalkaView = "semester" | "weekly";
@@ -47,6 +53,9 @@ const SalkaPage: React.FC = () => {
     const [semesterEndDraft, setSemesterEndDraft] = useState("");
 
     const [notice, setNotice] = useState<string | null>(null);
+
+    const [activeAdminAssignmentWeek, setActiveAdminAssignmentWeek] =
+        useState<string | null>(null);
 
     const currentUser = getCurrentUser();
     const currentUserId = currentUser?.id;
@@ -130,6 +139,53 @@ const SalkaPage: React.FC = () => {
         );
     };
 
+    const {
+        error: adminAssignmentError,
+        loading: adminAssignmentLoading,
+        request: adminAssignmentRequest
+    } = useHttp<null>(
+        `${backendUrl}/api/salka/semester`,
+        "POST"
+    );
+
+    const assignBrotherToWeek = (
+        week: SalkaSemesterWeek,
+        userId: number
+    ) => {
+        setNotice(null);
+
+        adminAssignmentRequest(
+            null,
+            () => {
+                setNotice("Przypisano brata do dyżuru.");
+                setActiveAdminAssignmentWeek(null);
+                loadData();
+            },
+            false,
+            `${backendUrl}/api/salka/semester/${week.startDate}/brothers/${userId}`,
+            "POST"
+        );
+    };
+
+    const removeBrotherFromWeek = (
+        week: SalkaSemesterWeek,
+        userId: number
+    ) => {
+        setNotice(null);
+
+        adminAssignmentRequest(
+            null,
+            () => {
+                setNotice("Usunięto brata z dyżuru.");
+                setActiveAdminAssignmentWeek(null);
+                loadData();
+            },
+            false,
+            `${backendUrl}/api/salka/semester/${week.startDate}/brothers/${userId}`,
+            "DELETE"
+        );
+    };
+
     const saveSemesterDates = (
         event: React.FormEvent<HTMLFormElement>
     ) => {
@@ -160,7 +216,8 @@ const SalkaPage: React.FC = () => {
         return <LoadingSpinner />;
     }
 
-    const displayedError = loadError || signupError || datesError;
+    const displayedError =
+        loadError || signupError || datesError || adminAssignmentError;
 
     return (
         <div className="salka-page">
@@ -299,9 +356,15 @@ const SalkaPage: React.FC = () => {
                                             && (!canSignUp || isFull)
                                         );
 
-                                    const numberOfRows = Math.max(
-                                        3,
-                                        week.brothers.length
+                                    const numberOfRows = data.canManage
+                                        ? Math.max(3, week.brothers.length + 1)
+                                        : Math.max(3, week.brothers.length);
+
+                                    const availableBrothers = data.statistics.filter(
+                                        brother =>
+                                            !week.brothers.some(
+                                                assigned => assigned.userId === brother.userId
+                                            )
                                     );
 
                                     return (
@@ -342,58 +405,131 @@ const SalkaPage: React.FC = () => {
                                                                                 : "text-center align-middle"
                                                                         }
                                                                     >
-                                                                        <span className="salka-week-brother-name">
-                                                                            {brother
-                                                                                ? `${brother.name} ${brother.surname}`
-                                                                                : "—"}
-                                                                        </span>
+                                                                        <div className={
+                                                                            data.canManage && brother
+                                                                                ? "salka-week-brother-entry"
+                                                                                : ""
+                                                                        }>
+                                                                            <span className="salka-week-brother-name">
+                                                                                {brother
+                                                                                    ? `${brother.name} ${brother.surname}`
+                                                                                    : "—"}
+                                                                            </span>
+
+                                                                            {data.canManage && brother && (
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="btn btn-outline-danger salka-week-brother-remove"
+                                                                                    disabled={adminAssignmentLoading}
+                                                                                    onClick={() =>
+                                                                                        removeBrotherFromWeek(
+                                                                                            week,
+                                                                                            brother.userId
+                                                                                        )
+                                                                                    }
+                                                                                    title="Usuń brata z dyżuru"
+                                                                                    aria-label={`Usuń ${brother.name} ${brother.surname} z dyżuru`}
+                                                                                >
+                                                                                    <FontAwesomeIcon icon={faTrash} />
+                                                                                </button>
+                                                                            )}
+                                                                        </div>
 
                                                                         {isLastRow && (
                                                                             <div className="salka-week-action">
-                                                                                <button
-                                                                                    type="button"
-                                                                                    className={
-                                                                                        isAssigned
-                                                                                            ? "btn btn-danger"
-                                                                                            : isFull
-                                                                                                ? "btn btn-warning"
-                                                                                                : "btn btn-success"
-                                                                                    }
-                                                                                    disabled={
-                                                                                        signupLoading
-                                                                                        || (
-                                                                                            !isAssigned
-                                                                                            && (!canSignUp || isFull)
-                                                                                        )
-                                                                                    }
-                                                                                    onClick={() => toggleSignup(week)}
-                                                                                    title={
-                                                                                        isAssigned
-                                                                                            ? "Wypisz się z dyżuru"
-                                                                                            : isFull
-                                                                                                ? "Komplet — nie można się zapisać"
-                                                                                                : "Zapisz się na dyżur"
-                                                                                    }
-                                                                                    aria-label={
-                                                                                        isAssigned
-                                                                                            ? "Wypisz się z dyżuru"
-                                                                                            : isFull
-                                                                                                ? "Komplet — nie można się zapisać"
-                                                                                                : "Zapisz się na dyżur"
-                                                                                    }
-                                                                                >
-                                                                                    <FontAwesomeIcon
-                                                                                        icon={
+                                                                                {data.canManage ? (
+                                                                                    <>
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className="btn btn-primary"
+                                                                                            disabled={adminAssignmentLoading}
+                                                                                            onClick={() =>
+                                                                                                setActiveAdminAssignmentWeek(previous =>
+                                                                                                    previous === week.startDate
+                                                                                                        ? null
+                                                                                                        : week.startDate
+                                                                                                )
+                                                                                            }
+                                                                                            title="Dodaj brata do dyżuru"
+                                                                                            aria-label="Dodaj brata do dyżuru"
+                                                                                        >
+                                                                                            <FontAwesomeIcon icon={faUserPlus} />
+                                                                                        </button>
+
+                                                                                        {activeAdminAssignmentWeek === week.startDate && (
+                                                                                            <div className="salka-semester-user-dropdown">
+                                                                                                {availableBrothers.length > 0 ? (
+                                                                                                    availableBrothers.map(brother => (
+                                                                                                        <button
+                                                                                                            key={brother.userId}
+                                                                                                            type="button"
+                                                                                                            className="salka-semester-user-option"
+                                                                                                            disabled={adminAssignmentLoading}
+                                                                                                            onClick={() =>
+                                                                                                                assignBrotherToWeek(
+                                                                                                                    week,
+                                                                                                                    brother.userId
+                                                                                                                )
+                                                                                                            }
+                                                                                                        >
+                                                                                                            {brother.name} {brother.surname}
+                                                                                                        </button>
+                                                                                                    ))
+                                                                                                ) : (
+                                                                                                    <div className="salka-semester-user-empty">
+                                                                                                        Wszyscy bracia są już przypisani.
+                                                                                                    </div>
+                                                                                                )}
+                                                                                            </div>
+                                                                                        )}
+                                                                                    </>
+                                                                                ) : (
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        className={
                                                                                             isAssigned
-                                                                                                ? faMinus
+                                                                                                ? "btn btn-danger"
                                                                                                 : isFull
-                                                                                                    ? faBan
-                                                                                                    : faPlus
+                                                                                                    ? "btn btn-warning"
+                                                                                                    : "btn btn-success"
                                                                                         }
-                                                                                    />
-                                                                                </button>
+                                                                                        disabled={
+                                                                                            signupLoading
+                                                                                            || (
+                                                                                                !isAssigned
+                                                                                                && (!canSignUp || isFull)
+                                                                                            )
+                                                                                        }
+                                                                                        onClick={() => toggleSignup(week)}
+                                                                                        title={
+                                                                                            isAssigned
+                                                                                                ? "Wypisz się z dyżuru"
+                                                                                                : isFull
+                                                                                                    ? "Komplet — nie można się zapisać"
+                                                                                                    : "Zapisz się na dyżur"
+                                                                                        }
+                                                                                        aria-label={
+                                                                                            isAssigned
+                                                                                                ? "Wypisz się z dyżuru"
+                                                                                                : isFull
+                                                                                                    ? "Komplet — nie można się zapisać"
+                                                                                                    : "Zapisz się na dyżur"
+                                                                                        }
+                                                                                    >
+                                                                                        <FontAwesomeIcon
+                                                                                            icon={
+                                                                                                isAssigned
+                                                                                                    ? faMinus
+                                                                                                    : isFull
+                                                                                                        ? faBan
+                                                                                                        : faPlus
+                                                                                            }
+                                                                                        />
+                                                                                    </button>
+                                                                                )}
                                                                             </div>
                                                                         )}
+
                                                                     </td>
                                                                 </tr>
                                                             );

@@ -51,6 +51,26 @@ public class SalkaController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/semester/{weekStart}/brothers/{userId}")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_DZIEKAN', 'Dziekan')")
+    public ResponseEntity<Void> assignBrotherToWeek(
+            @PathVariable LocalDate weekStart,
+            @PathVariable Long userId
+    ) {
+        salkaService.assignBrotherToWeek(weekStart, userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/semester/{weekStart}/brothers/{userId}")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_DZIEKAN', 'Dziekan')")
+    public ResponseEntity<Void> removeBrotherFromWeek(
+            @PathVariable LocalDate weekStart,
+            @PathVariable Long userId
+    ) {
+        salkaService.removeBrotherFromWeek(weekStart, userId);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/weekly")
     public ResponseEntity<SalkaWeeklyPageDTO> getWeeklyPage(
             @RequestParam(required = false) LocalDate weekStart
