@@ -356,9 +356,7 @@ const SalkaPage: React.FC = () => {
                                             && (!canSignUp || isFull)
                                         );
 
-                                    const numberOfRows = data.canManage
-                                        ? Math.max(3, week.brothers.length + 1)
-                                        : Math.max(3, week.brothers.length);
+                                    const numberOfRows = Math.max(3, week.brothers.length);
 
                                     const availableBrothers = data.statistics.filter(
                                         brother =>
@@ -369,11 +367,15 @@ const SalkaPage: React.FC = () => {
 
                                     return (
                                         <article
-                                            className="salka-week-card"
+                                            className={`salka-week-card ${
+                                                activeAdminAssignmentWeek === week.startDate
+                                                    ? "salka-week-card-dropdown-open"
+                                                    : ""
+                                            }`}
                                             key={week.startDate}
                                         >
                                             <div className="salka-week-table-wrapper">
-                                                <table className="table table-rounded  salka-week-table">
+                                                <table className="table salka-week-table">
                                                     <tbody>
                                                         <tr>
                                                             <th>

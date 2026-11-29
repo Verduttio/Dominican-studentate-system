@@ -57,6 +57,10 @@
 .salka-week-action {
     display: flex;
     justify-content: center;
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .salka-statistics {
@@ -104,7 +108,12 @@
 }
 
 .salka-week-card {
+    position: relative;
     min-width: 0;
+}
+
+.salka-week-card-dropdown-open {
+    z-index: 100;
 }
 
 .salka-week-table-wrapper {
@@ -154,13 +163,6 @@
 }
 
 /* Przycisk w ostatniej komórce */
-
-.salka-week-action {
-    position: absolute;
-    right: 6px;
-    top: 50%;
-    transform: translateY(-50%);
-}
 
 .salka-week-action > button {
     width: 30px;
@@ -250,7 +252,7 @@
 .salka-week-brother-remove {
     position: absolute;
     top: 50%;
-    right: 0;
+    left: 0;
     transform: translateY(-50%);
     width: 28px;
     height: 28px;
@@ -262,10 +264,6 @@
 }
 
 /* Dropdown wyboru brata */
-
-.salka-week-action {
-    z-index: 20;
-}
 
 .salka-semester-user-dropdown {
     position: absolute;
@@ -311,4 +309,14 @@
     color: #6c757d;
     font-size: 0.85rem;
     text-align: center;
+}
+
+/* Zaokrąglenie tabeli semestralnej bez obcinania dropdowna */
+
+.salka-week-table > tbody > tr:first-child > th {
+    border-radius: 12px 12px 0 0;
+}
+
+.salka-week-table > tbody > tr:last-child > td {
+    border-radius: 0 0 12px 12px;
 }
