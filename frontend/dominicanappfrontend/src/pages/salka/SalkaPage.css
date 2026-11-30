@@ -1,0 +1,322 @@
+.salka-page {
+    width: 100%;
+    padding-bottom: 2rem;
+}
+
+.salka-view-switch {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 2rem;
+}
+
+.salka-settings {
+    max-width: 850px;
+    margin: 0 auto 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    background: #f8f9fa;
+}
+
+.salka-settings h4 {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.salka-dates-form {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.salka-date-field {
+    min-width: 190px;
+}
+
+.salka-date-field label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.salka-weeks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.salka-brother-label {
+    font-weight: 600;
+}
+
+.salka-week-action {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.salka-statistics {
+    margin-top: 2.5rem;
+    text-align: center;
+}
+
+.salka-statistics h3 {
+    margin-bottom: 1rem;
+}
+
+.salka-statistics-table-wrapper {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.salka-weekly-placeholder {
+    margin: 3rem auto;
+    max-width: 650px;
+    text-align: center;
+}
+
+/* Przełącznik widoków */
+
+.salka-view-switch .btn-outline-primary {
+    background-color: #fff;
+    color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.salka-view-switch .btn-outline-primary:hover {
+    background-color: #e7f1ff;
+    color: #0a58ca;
+}
+
+
+/* Układ tabel semestralnych */
+
+.salka-weeks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.salka-week-card {
+    position: relative;
+    min-width: 0;
+}
+
+.salka-week-card-dropdown-open {
+    z-index: 100;
+}
+
+.salka-week-table-wrapper {
+    width: 100%;
+}
+
+.salka-week-table {
+    width: 100%;
+    margin-bottom: 0;
+    table-layout: fixed;
+    border: none !important;
+    border-collapse: collapse;
+}
+
+.salka-week-table th {
+    padding: 0.65rem;
+    text-align: center;
+    color: #fff;
+    background-color: #212529;
+    font-size: 1.05rem;
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.salka-week-table td {
+    padding: 0.65rem 0.75rem;
+    overflow-wrap: anywhere;
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.salka-week-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Ostatni wiersz — miejsce na przycisk po prawej */
+
+.salka-week-last-cell {
+    position: relative;
+}
+
+.salka-week-brother-name {
+    display: block;
+    text-align: center;
+}
+
+/* Przycisk w ostatniej komórce */
+
+.salka-week-action > button {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+
+/* Pełna lista — żółty przycisk pozostaje czytelny mimo disabled */
+
+.salka-week-action .btn-warning:disabled {
+    opacity: 1;
+    color: #212529;
+    background-color: #ffc107;
+    border-color: #ffc107;
+    cursor: not-allowed;
+}
+
+/* Statystyki */
+
+.salka-stat-count {
+    display: inline-block;
+    min-width: 3rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.salka-stat-count-zero {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+}
+
+/* Responsywność */
+
+@media (max-width: 768px) {
+    .salka-weeks-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .salka-weeks-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    .salka-settings {
+        padding: 1rem;
+    }
+
+    .salka-dates-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .salka-date-field {
+        width: 100%;
+    }
+
+    .salka-dates-form button {
+        width: 100%;
+    }
+}
+
+
+/* Wiersz brata w grafiku administratora */
+
+.salka-week-brother-entry {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 2rem;
+}
+
+.salka-week-brother-remove {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+/* Dropdown wyboru brata */
+
+.salka-semester-user-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1000;
+    width: 240px;
+    max-width: calc(100vw - 32px);
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 0.35rem;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    text-align: left;
+}
+
+.salka-semester-user-option {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #212529;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+.salka-semester-user-option:hover:not(:disabled) {
+    background-color: #e7f1ff;
+    color: #0a58ca;
+}
+
+.salka-semester-user-option:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.salka-semester-user-empty {
+    padding: 0.6rem;
+    color: #6c757d;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* Zaokrąglenie tabeli semestralnej bez obcinania dropdowna */
+
+.salka-week-table > tbody > tr:first-child > th {
+    border-radius: 12px 12px 0 0;
+}
+
+.salka-week-table > tbody > tr:last-child > td {
+    border-radius: 0 0 12px 12px;
+}

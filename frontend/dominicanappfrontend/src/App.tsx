@@ -55,6 +55,7 @@ import AddScheduleSpecialEvent from './pages/schedule/pages/AddScheduleSpecialEv
 import SpecialEventObstacleForm from './pages/specialEvent/SpecialEventObstacleForm';
 import TaskSectionsManager from "./pages/task/TaskSectionsManager";
 import WishesPage from "./pages/wishes/WishesPage";
+import SalkaPage from "./pages/salka/SalkaPage";
 
 const AppContent = () => {
     const location = useLocation();
@@ -118,8 +119,9 @@ const AppContent = () => {
                     <Route path="/dean/special-events/add" element={<AddEditSpecialEvent />} />
                     <Route path="/dean/special-events/edit/:id" element={<AddEditSpecialEvent />} />
                     <Route path="/special-events/:eventId/obstacles" element={<SpecialEventObstacleForm />} />
-                    <Route path="*" element={<Navigate replace to="/loginForm"/>}/>
                     <Route path="/wishes" Component={WishesPage}/>
+                    <Route path="/salka" Component={SalkaPage}/>
+                    <Route path="*" element={<Navigate replace to="/loginForm"/>}/>
                 </Routes>
             </div>
         </>

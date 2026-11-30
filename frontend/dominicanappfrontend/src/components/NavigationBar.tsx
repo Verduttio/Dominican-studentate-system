@@ -103,6 +103,10 @@ const NavigationBar = () => {
                     Wydruki
                 </button>
 
+                <button onClick={() => navigateTo('/salka')}>
+                    Salka
+                </button>
+
                 {(wishesVisible && !isAdmin) && (
                     <button onClick={() => navigateTo('/wishes')}>
                         Życzenia
@@ -168,6 +172,10 @@ const NavigationBar = () => {
                     onClick={() => navigateTo('/schedule')}
                 >
                     Wydruki
+                </button>
+
+                <button onClick={() => navigateTo('/salka')}>
+                    Salka
                 </button>
 
                 {(wishesVisible && !isAdmin) && (

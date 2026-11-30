@@ -52,13 +52,13 @@ function UserProfilePage () {
 
     return (
         <div className="fade-in">
-            <div className="d-flex justify-content-center">
+            <div className="d-flex justify-content-center mt-4 mb-4">
                 <h1 className="entity-header">Mój profil</h1>
             </div>
             {currentUser && (
                 <>
                     <div className="row d-flex align-items-center">
-                        <div className="col-md-6 mw-100" style={{width: '400px'}}>
+                        <div className="col-md-6 mw-100">
                             <div className="card shadow-sm m-1">
                                 <div className="card-top-bar"></div>
                                 <div className="card-body">
@@ -127,7 +127,7 @@ function UserProfilePage () {
                                                                           initialDateTime={currentUser.entryDate}
                             />}
                         </div>
-                        <div className="col-md-6 mw-100" style={{width: '400px'}}>
+                        <div className="col-md-6 mw-100">
                             <div className="card shadow-sm m-1">
                                 <div className="card-top-bar"></div>
                                 <div className="card-body">
@@ -161,7 +161,7 @@ function UserProfilePage () {
                     {/*    </div>*/}
                     {/*</div>*/}
 
-                    <div className="d-flex justify-content-center">
+                    <div className="d-flex justify-content-center mt-4 mb-4">
                         <h1 className="entity-header">Moje przeszkody</h1>
                     </div>
                     <div className="d-flex justify-content-center">
