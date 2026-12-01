@@ -957,6 +957,7 @@ const WishesPage: React.FC = () => {
                             <table className="table table-bordered table-hover align-middle mb-0">
                                 <thead className="table-light text-center">
                                     <tr>
+                                        <th className="text-center">Lp.</th>
                                         <th>Adresat</th>
                                         <th>Adres</th>
                                         <th>Forma</th>
@@ -973,7 +974,7 @@ const WishesPage: React.FC = () => {
                                 </thead>
 
                                 <tbody>
-                                    {data.wishes.map((wish) => {
+                                    {data.wishes.map((wish, index) => {
                                         const canEditWish =
                                             data.admin || wish.userId === currentUserId;
 
@@ -983,6 +984,9 @@ const WishesPage: React.FC = () => {
 
                                         return (
                                             <tr key={wish.id}>
+                                                <td className="text-center text-nowrap">
+                                                    {index + 1}
+                                                </td>
                                                 <td style={{ minWidth: "180px" }}>
                                                     {data.admin ? (
                                                         <div className="d-flex align-items-start gap-1">
