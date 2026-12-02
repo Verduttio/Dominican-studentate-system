@@ -8,14 +8,12 @@ import { faUserPlus, faNoteSticky, faBars, faArrowLeft} from '@fortawesome/free-
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import useIsAdmin from "../services/UseIsAdmin";
 import useIsFunkcyjny from "../services/UseIsFunkcyjny";
-import { WishesMenuStateDTO } from "../models/Interfaces";
 
 const NavigationBar = () => {
     const navigate = useNavigate();
     const [numberOfUnverifiedUsers, setNumberOfUnverifiedUsers] = useState(0);
     const [numberOfAwaitingObstacles, setNumberOfAwaitingObstacles] = useState(0);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [wishesVisible, setWishesVisible] = useState(false);
 
     const { isAdmin} = useIsAdmin();
     const { isFunkcyjny } = useIsFunkcyjny();
@@ -24,10 +22,6 @@ const NavigationBar = () => {
     );
     const { request: numberOfAwaitingObstaclesRequest} = useHttp(
         `${backendUrl}/api/obstacles/AWAITING/count`, 'GET'
-    );
-
-    const { request: wishesMenuStateRequest } = useHttp(
-        `${backendUrl}/api/wishes/menu-state`, 'GET'
     );
 
     useEffect(() => {
@@ -42,12 +36,6 @@ const NavigationBar = () => {
             setNumberOfAwaitingObstacles(number);
         }))
     }, [numberOfAwaitingObstaclesRequest]);
-
-    useEffect(() => {
-        wishesMenuStateRequest(null, (data: WishesMenuStateDTO) => {
-            setWishesVisible(data.visible);
-        });
-    }, [wishesMenuStateRequest]);
 
     const navigateTo = (path : string) => {
         navigate(path);
@@ -102,16 +90,6 @@ const NavigationBar = () => {
                 >
                     Wydruki
                 </button>
-
-                <button onClick={() => navigateTo('/salka')}>
-                    Salka
-                </button>
-
-                {(wishesVisible && !isAdmin) && (
-                    <button onClick={() => navigateTo('/wishes')}>
-                        Życzenia
-                    </button>
-                )}
 
                 {isFunkcyjny &&
                     <button
@@ -173,16 +151,6 @@ const NavigationBar = () => {
                 >
                     Wydruki
                 </button>
-
-                <button onClick={() => navigateTo('/salka')}>
-                    Salka
-                </button>
-
-                {(wishesVisible && !isAdmin) && (
-                    <button onClick={() => navigateTo('/wishes')}>
-                        Życzenia
-                    </button>
-                )}
 
                 {isFunkcyjny &&
                     <button
