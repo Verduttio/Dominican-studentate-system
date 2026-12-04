@@ -927,6 +927,34 @@ const WishesPage: React.FC = () => {
                                         </div>
                                     </div>
                                 </div>
+
+                                <div className="d-flex align-items-start gap-2">
+                                    <span className="badge bg-danger py-2 px-2 flex-shrink-0">
+                                        po angielsku
+                                    </span>
+                                    <div>
+                                        <strong>Dodatkowa informacja dla adresata</strong>
+                                        <div className="text-muted">
+                                            Wpisz dodatkową, stałą informację w nawiasach klamrowych
+                                            na końcu nazwy adresata, np. Jan Kowalski {"{po angielsku}"}.
+                                            Informacja pojawi się jako czerwony badge w kolumnie „Forma”.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="d-flex align-items-start gap-2">
+                                    <span className="badge bg-warning text-black py-2 px-2 flex-shrink-0">
+                                        Nieobowiązkowo
+                                    </span>
+                                    <div>
+                                        <strong>Nieobowiązkowy adresat</strong>
+                                        <div className="text-muted">
+                                            Dodaj gwiazdkę (*) na początku nazwy adresata,
+                                            np. *Jan Kowalski. W kolumnie „Forma” pojawi się żółty badge
+                                            „Nieobowiązkowo”.
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
