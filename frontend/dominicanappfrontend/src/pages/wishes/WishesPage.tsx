@@ -87,6 +87,12 @@ const splitRecipient = (recipient: string) => {
     };
 };
 
+const normalizeEditableRecipient = (value: string) => {
+    return value.replace(/[{}]/g, character =>
+        character === "{" ? "(" : ")"
+    );
+};
+
 const resizeTextarea = (textarea: HTMLTextAreaElement | null) => {
     if (!textarea) {
         return;
@@ -279,7 +285,7 @@ const WishesPage: React.FC = () => {
     const saveRecipient = (wishId: number, currentRecipient: string) => {
         const parts = splitRecipient(currentRecipient);
 
-        const editable = (
+        const editable = normalizeEditableRecipient(
             recipientDrafts[wishId] ?? parts.editable
         ).trim();
 
@@ -289,7 +295,7 @@ const WishesPage: React.FC = () => {
         }
 
         const recipient = parts.fixed
-            ? `${editable} ${parts.fixed}`
+            ? `${editable} {${parts.fixed}}`
             : editable;
 
         clearSavedIndicator(`recipient-${wishId}`);
@@ -1114,12 +1120,16 @@ const WishesPage: React.FC = () => {
                                                                             }}
                                                                             value={recipientDrafts[wish.id] ?? parts.editable}
                                                                             onChange={(event) => {
+                                                                                const normalizedValue = normalizeEditableRecipient(
+                                                                                    event.target.value
+                                                                                );
+
                                                                                 resizeTextarea(event.currentTarget);
                                                                                 clearSavedIndicator(`recipient-${wish.id}`);
 
                                                                                 setRecipientDrafts(previous => ({
                                                                                     ...previous,
-                                                                                    [wish.id]: event.target.value
+                                                                                    [wish.id]: normalizedValue
                                                                                 }));
                                                                             }}
                                                                             ref={resizeTextarea}
@@ -1214,7 +1224,7 @@ const WishesPage: React.FC = () => {
                                                                 </button>
                                                             )}
                                                         </div>
-                                                
+
                                                         {recipientParts.fixed && (
                                                             <span className="badge bg-danger">
                                                                 {recipientParts.fixed}
