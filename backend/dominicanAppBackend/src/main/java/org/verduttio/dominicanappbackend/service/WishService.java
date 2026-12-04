@@ -178,21 +178,6 @@ public class WishService {
     public void updateEmail(Long wishId, String email) {
         Wish wish = getWishOrThrow(wishId);
 
-        User currentUser = SecurityUtils.getCurrentUser();
-        boolean admin = SecurityUtils.userHasRoleAdmin();
-
-        if (!admin) {
-            User assignedUser = wish.getUser();
-
-            if (assignedUser == null
-                    || !Objects.equals(assignedUser.getId(), currentUser.getId())) {
-                throw new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "Możesz edytować tylko adresy wpisów przypisanych do Ciebie"
-                );
-            }
-        }
-
         wish.setEmail(email.trim());
         wishRepository.save(wish);
     }
@@ -264,6 +249,14 @@ public class WishService {
             wish.setUser(assignedUser);
         }
 
+        wishRepository.save(wish);
+    }
+
+    @Transactional
+    public void updateRecipient(Long wishId, String recipient) {
+        Wish wish = getWishOrThrow(wishId);
+
+        wish.setRecipient(recipient.trim());
         wishRepository.save(wish);
     }
 

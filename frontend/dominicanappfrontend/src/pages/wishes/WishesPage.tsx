@@ -71,6 +71,22 @@ const formatRecipient = (recipient: string) => {
     });
 };
 
+const splitRecipient = (recipient: string) => {
+    const match = recipient.match(/^(.*?)(\s*\{([^{}]*)\})\s*$/);
+
+    if (!match) {
+        return {
+            editable: recipient,
+            fixed: ""
+        };
+    }
+
+    return {
+        editable: match[1].trimEnd(),
+        fixed: match[3].trim()
+    };
+};
+
 const resizeTextarea = (textarea: HTMLTextAreaElement | null) => {
     if (!textarea) {
         return;
@@ -237,6 +253,15 @@ const WishesPage: React.FC = () => {
         request: sendWishesRequest
     } = useHttp<null>(`${backendUrl}/api/wishes/send`, "POST");
 
+    const {
+        error: recipientError,
+        loading: recipientLoading,
+        request: updateRecipientRequest
+    } = useHttp<{ recipient: string }>(
+        `${backendUrl}/api/wishes`,
+        "PATCH"
+    );
+
     useEffect(() => {
         loadData();
     }, [loadData]);
@@ -250,6 +275,45 @@ const WishesPage: React.FC = () => {
     }, []);
 
     const currentUserId = getCurrentUser()?.id;
+
+    const saveRecipient = (wishId: number, currentRecipient: string) => {
+        const parts = splitRecipient(currentRecipient);
+
+        const editable = (
+            recipientDrafts[wishId] ?? parts.editable
+        ).trim();
+
+        if (!editable) {
+            setLocalError("Nazwa adresata nie może być pusta.");
+            return;
+        }
+
+        const recipient = parts.fixed
+            ? `${editable} ${parts.fixed}`
+            : editable;
+
+        clearSavedIndicator(`recipient-${wishId}`);
+        setLocalError(null);
+        setNotice(null);
+
+        updateRecipientRequest(
+            { recipient },
+            () => {
+                setRecipientDrafts(previous => {
+                    const updated = { ...previous };
+                    delete updated[wishId];
+                    return updated;
+                });
+
+                showSavedIndicator(`recipient-${wishId}`);
+                setNotice("Zapisano adresata.");
+                loadData();
+            },
+            false,
+            `${backendUrl}/api/wishes/${wishId}/recipient`,
+            "PATCH"
+        );
+    };
 
     const claimWish = (wishId: number) => {
         setNotice(null);
@@ -629,7 +693,8 @@ const WishesPage: React.FC = () => {
         createError,
         testSendError,
         sendError,
-        resetWishStatusError
+        resetWishStatusError,
+        recipientError
     ].filter((message): message is string => Boolean(message));
 
     return (
@@ -982,6 +1047,8 @@ const WishesPage: React.FC = () => {
                                             assignmentDrafts[wish.id] ??
                                             (wish.userId === null ? "" : String(wish.userId));
 
+                                        const recipientParts = splitRecipient(wish.recipient);
+
                                         return (
                                             <tr key={wish.id}>
                                                 <td className="text-center text-nowrap">
@@ -989,6 +1056,7 @@ const WishesPage: React.FC = () => {
                                                 </td>
                                                 <td style={{ minWidth: "180px" }}>
                                                     {data.admin ? (
+                                                        // Administrator — dotychczasowa edycja całego adresata
                                                         <div className="d-flex align-items-start gap-1">
                                                             <textarea
                                                                 rows={1}
@@ -1020,7 +1088,7 @@ const WishesPage: React.FC = () => {
                                                                 style={iconButtonStyle}
                                                                 disabled={adminWishLoading}
                                                                 onClick={() => saveAdminWish(wish.id, {}, `recipient-${wish.id}`)}
-                                                                title={savedFields[`recipient-${wish.id}`] ? "Zapisano adresata" : "Zapisz adresata"}
+                                                                title="Zapisz adresata"
                                                                 aria-label="Zapisz adresata"
                                                             >
                                                                 <FontAwesomeIcon
@@ -1029,85 +1097,128 @@ const WishesPage: React.FC = () => {
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <span className="fw-semibold">
-                                                            {formatRecipient(wish.recipient)}
-                                                        </span>
+                                                        // Zwykły użytkownik — edycja tylko zmiennej części adresata
+                                                        (() => {
+                                                            const parts = splitRecipient(wish.recipient);
+
+                                                            return (
+                                                                <div>
+                                                                    <div className="d-flex align-items-start gap-1">
+                                                                        <textarea
+                                                                            rows={1}
+                                                                            className="form-control form-control-sm flex-grow-1"
+                                                                            style={{
+                                                                                minWidth: 0,
+                                                                                resize: "none",
+                                                                                overflow: "hidden"
+                                                                            }}
+                                                                            value={recipientDrafts[wish.id] ?? parts.editable}
+                                                                            onChange={(event) => {
+                                                                                resizeTextarea(event.currentTarget);
+                                                                                clearSavedIndicator(`recipient-${wish.id}`);
+
+                                                                                setRecipientDrafts(previous => ({
+                                                                                    ...previous,
+                                                                                    [wish.id]: event.target.value
+                                                                                }));
+                                                                            }}
+                                                                            ref={resizeTextarea}
+                                                                            aria-label="Adresat"
+                                                                        />
+
+                                                                        <button
+                                                                            type="button"
+                                                                            className={`btn d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0 ${
+                                                                                savedFields[`recipient-${wish.id}`] ? 'btn-success' : 'btn-primary'
+                                                                            }`}
+                                                                            style={iconButtonStyle}
+                                                                            disabled={recipientLoading}
+                                                                            onClick={() => saveRecipient(wish.id, wish.recipient)}
+                                                                            title="Zapisz adresata"
+                                                                            aria-label="Zapisz adresata"
+                                                                        >
+                                                                            <FontAwesomeIcon
+                                                                                icon={savedFields[`recipient-${wish.id}`] ? faCheck : faFloppyDisk}
+                                                                            />
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })()
                                                     )}
                                                 </td>
 
                                                 <td style={{ minWidth: "220px" }}>
-                                                    {canEditWish ? (
-                                                        <div className="d-flex align-items-start gap-1">
-                                                            <textarea
-                                                                ref={resizeTextarea}
-                                                                rows={1}
-                                                                className="form-control form-control-sm flex-grow-1"
-                                                                style={{
-                                                                    minWidth: 0,
-                                                                    resize: "none",
-                                                                    overflow: "hidden"
-                                                                }}
-                                                                value={emailDrafts[wish.id] ?? wish.email ?? ""}
-                                                                onChange={(event) => {
-                                                                    resizeTextarea(event.currentTarget);
-                                                                    clearSavedIndicator(`email-${wish.id}`);
+                                                    <div className="d-flex align-items-start gap-1">
+                                                        <textarea
+                                                            ref={resizeTextarea}
+                                                            rows={1}
+                                                            className="form-control form-control-sm flex-grow-1"
+                                                            style={{
+                                                                minWidth: 0,
+                                                                resize: "none",
+                                                                overflow: "hidden"
+                                                            }}
+                                                            value={emailDrafts[wish.id] ?? wish.email ?? ""}
+                                                            onChange={(event) => {
+                                                                resizeTextarea(event.currentTarget);
+                                                                clearSavedIndicator(`email-${wish.id}`);
 
-                                                                    setEmailDrafts(previous => ({
-                                                                        ...previous,
-                                                                        [wish.id]: event.target.value
-                                                                    }));
-                                                                }}
-                                                                placeholder={wish.letter ? "Adres pocztowy" : "Adres e-mail"}
-                                                                aria-label="Adres"
+                                                                setEmailDrafts(previous => ({
+                                                                    ...previous,
+                                                                    [wish.id]: event.target.value
+                                                                }));
+                                                            }}
+                                                            placeholder={wish.letter ? "Adres pocztowy" : "Adres e-mail"}
+                                                            aria-label="Adres"
+                                                        />
+
+                                                        <button
+                                                            type="button"
+                                                            className={`btn d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0 ${
+                                                                savedFields[`email-${wish.id}`] ? 'btn-success' : 'btn-primary'
+                                                            }`}
+                                                            style={iconButtonStyle}
+                                                            disabled={emailLoading || !(emailDrafts[wish.id] ?? wish.email ?? "").trim()}
+                                                            onClick={() => saveEmail(wish.id, wish.email)}
+                                                            title={savedFields[`email-${wish.id}`] ? "Zapisano adres" : "Zapisz adres"}
+                                                            aria-label="Zapisz adres"
+                                                        >
+                                                            <FontAwesomeIcon
+                                                                icon={savedFields[`email-${wish.id}`] ? faCheck : faFloppyDisk}
                                                             />
-
-                                                            <button
-                                                                type="button"
-                                                                className={`btn d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0 ${
-                                                                    savedFields[`email-${wish.id}`] ? 'btn-success' : 'btn-primary'
-                                                                }`}
-                                                                style={iconButtonStyle}
-                                                                disabled={emailLoading || !(emailDrafts[wish.id] ?? wish.email ?? "").trim()}
-                                                                onClick={() => saveEmail(wish.id, wish.email)}
-                                                                title={savedFields[`email-${wish.id}`] ? "Zapisano adres" : "Zapisz adres"}
-                                                                aria-label="Zapisz adres"
-                                                            >
-                                                                <FontAwesomeIcon
-                                                                    icon={savedFields[`email-${wish.id}`] ? faCheck : faFloppyDisk}
-                                                                />
-                                                            </button>
-                                                        </div>
-                                                    ) : (
-                                                        <span style={{ overflowWrap: "anywhere" }}>
-                                                            {wish.email || (
-                                                                <span className="text-muted fst-italic">
-                                                                    Brak adresu
-                                                                </span>
-                                                            )}
-                                                        </span>
-                                                    )}
+                                                        </button>
+                                                    </div>
                                                 </td>
 
                                                 <td className="text-center" style={{ minWidth: "50px" }}>
-                                                    <div className="d-flex align-items-center justify-content-center gap-2">
-                                                        <span className={`badge ${wish.letter ? "bg-secondary" : "bg-success"}`}>
-                                                            {wish.letter ? "Listownie" : "E-mail"}
-                                                        </span>
+                                                    <div className="d-flex flex-column align-items-center gap-1">
+                                                        <div className="d-flex align-items-center justify-content-center gap-2">
+                                                            <span className={`badge ${wish.letter ? "bg-secondary" : "bg-success"}`}>
+                                                                {wish.letter ? "Listownie" : "E-mail"}
+                                                            </span>
 
-                                                        {data.admin && (
-                                                            <button
-                                                                type="button"
-                                                                className="btn btn-sm btn-primary"
-                                                                style={iconButtonStyle}
-                                                                disabled={adminWishLoading}
-                                                                onClick={() =>
-                                                                    saveAdminWish(wish.id, { letter: !wish.letter })
-                                                                }
-                                                                title="Zmień formę wysyłki"
-                                                                aria-label="Zmień formę wysyłki"
-                                                            >
-                                                                <FontAwesomeIcon icon={faArrowRightArrowLeft} />
-                                                            </button>
+                                                            {data.admin && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-sm btn-primary"
+                                                                    style={iconButtonStyle}
+                                                                    disabled={adminWishLoading}
+                                                                    onClick={() =>
+                                                                        saveAdminWish(wish.id, { letter: !wish.letter })
+                                                                    }
+                                                                    title="Zmień formę wysyłki"
+                                                                    aria-label="Zmień formę wysyłki"
+                                                                >
+                                                                    <FontAwesomeIcon icon={faArrowRightArrowLeft} />
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                
+                                                        {recipientParts.fixed && (
+                                                            <span className="badge bg-danger">
+                                                                {recipientParts.fixed}
+                                                            </span>
                                                         )}
                                                     </div>
                                                 </td>
