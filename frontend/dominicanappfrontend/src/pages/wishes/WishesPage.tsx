@@ -72,25 +72,35 @@ const formatRecipient = (recipient: string) => {
 };
 
 const splitRecipient = (recipient: string) => {
-    const match = recipient.match(/^(.*?)(\s*\{([^{}]*)\})\s*$/);
+    const optional = recipient.startsWith("*");
+
+    const withoutOptionalMarker = optional
+        ? recipient.slice(1).trimStart()
+        : recipient;
+
+    const match = withoutOptionalMarker.match(/^(.*?)(\s*\{([^{}]*)\})\s*$/);
 
     if (!match) {
         return {
-            editable: recipient,
-            fixed: ""
+            editable: withoutOptionalMarker,
+            fixed: "",
+            optional
         };
     }
 
     return {
         editable: match[1].trimEnd(),
-        fixed: match[3].trim()
+        fixed: match[3].trim(),
+        optional
     };
 };
 
 const normalizeEditableRecipient = (value: string) => {
-    return value.replace(/[{}]/g, character =>
-        character === "{" ? "(" : ")"
-    );
+    return value
+        .replace(/[{}]/g, character =>
+            character === "{" ? "(" : ")"
+        )
+        .replace(/\*/g, "");
 };
 
 const resizeTextarea = (textarea: HTMLTextAreaElement | null) => {
@@ -294,9 +304,9 @@ const WishesPage: React.FC = () => {
             return;
         }
 
-        const recipient = parts.fixed
-            ? `${editable} {${parts.fixed}}`
-            : editable;
+        const recipient = `${parts.optional ? "*" : ""}${editable}${
+            parts.fixed ? ` {${parts.fixed}}` : ""
+        }`;
 
         clearSavedIndicator(`recipient-${wishId}`);
         setLocalError(null);
@@ -1055,6 +1065,12 @@ const WishesPage: React.FC = () => {
 
                                         const recipientParts = splitRecipient(wish.recipient);
 
+                                        const recipientForBadge = data.admin
+                                            ? recipientDrafts[wish.id] ?? wish.recipient
+                                            : wish.recipient;
+
+                                        const hasOptionalMarker = recipientForBadge.startsWith("*");
+
                                         return (
                                             <tr key={wish.id}>
                                                 <td className="text-center text-nowrap">
@@ -1224,6 +1240,12 @@ const WishesPage: React.FC = () => {
                                                                 </button>
                                                             )}
                                                         </div>
+
+                                                        {hasOptionalMarker && (
+                                                            <span className="badge bg-warning text-black">
+                                                                Nieobowiązkowo
+                                                            </span>
+                                                        )}
 
                                                         {recipientParts.fixed && (
                                                             <span className="badge bg-danger">
