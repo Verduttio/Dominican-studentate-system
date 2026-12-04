@@ -72,25 +72,35 @@ const formatRecipient = (recipient: string) => {
 };
 
 const splitRecipient = (recipient: string) => {
-    const match = recipient.match(/^(.*?)(\s*\{([^{}]*)\})\s*$/);
+    const optional = recipient.startsWith("*");
+
+    const withoutOptionalMarker = optional
+        ? recipient.slice(1).trimStart()
+        : recipient;
+
+    const match = withoutOptionalMarker.match(/^(.*?)(\s*\{([^{}]*)\})\s*$/);
 
     if (!match) {
         return {
-            editable: recipient,
-            fixed: ""
+            editable: withoutOptionalMarker,
+            fixed: "",
+            optional
         };
     }
 
     return {
         editable: match[1].trimEnd(),
-        fixed: match[3].trim()
+        fixed: match[3].trim(),
+        optional
     };
 };
 
 const normalizeEditableRecipient = (value: string) => {
-    return value.replace(/[{}]/g, character =>
-        character === "{" ? "(" : ")"
-    );
+    return value
+        .replace(/[{}]/g, character =>
+            character === "{" ? "(" : ")"
+        )
+        .replace(/\*/g, "");
 };
 
 const resizeTextarea = (textarea: HTMLTextAreaElement | null) => {
@@ -294,9 +304,9 @@ const WishesPage: React.FC = () => {
             return;
         }
 
-        const recipient = parts.fixed
-            ? `${editable} {${parts.fixed}}`
-            : editable;
+        const recipient = `${parts.optional ? "*" : ""}${editable}${
+            parts.fixed ? ` {${parts.fixed}}` : ""
+        }`;
 
         clearSavedIndicator(`recipient-${wishId}`);
         setLocalError(null);
@@ -865,22 +875,32 @@ const WishesPage: React.FC = () => {
                     >
                         <div className="card-body py-3 px-3">
                             <div className="small d-flex flex-column gap-3">
-                                <div className="d-flex align-items-start gap-2">
-                                    <span className={`btn btn-sm ${data.visible ? "btn-secondary" : "btn-primary"} py-1 px-2 flex-shrink-0`}>
-                                        <FontAwesomeIcon icon={data.visible ? faEyeSlash : faEye} />
-                                    </span>
+                                <div
+                                    style={{
+                                        display: "grid",
+                                        gridTemplateColumns: "max-content minmax(0, 1fr)",
+                                        columnGap: "1rem",
+                                        rowGap: "1rem",
+                                        alignItems: "center"
+                                    }}
+                                >
+                                    <div className="d-flex justify-content-center align-items-center">
+                                        <span className={`btn btn-sm ${data.visible ? "btn-secondary" : "btn-primary"} py-1 px-2 flex-shrink-0`}>
+                                            <FontAwesomeIcon icon={data.visible ? faEyeSlash : faEye} />
+                                        </span>
+                                    </div>
                                     <div>
                                         <strong>{data.visible ? "Ukryj" : "Pokaż"}</strong>
                                         <div className="text-muted">
                                             Ukrywa/pokazuje użytkownikom przycisk do strony z życzeniami na pasku nawigacyjnym.
                                         </div>
                                     </div>
-                                </div>
 
-                                <div className="d-flex align-items-start gap-2">
-                                    <span className="btn btn-sm btn-warning py-1 px-2 flex-shrink-0">
-                                        <FontAwesomeIcon icon={faEnvelope} />
-                                    </span>
+                                    <div className="d-flex justify-content-center align-items-center">
+                                        <span className="btn btn-sm btn-warning py-1 px-2 flex-shrink-0">
+                                            <FontAwesomeIcon icon={faEnvelope} />
+                                        </span>
+                                    </div>
                                     <div>
                                         <strong>Testuj</strong>
                                         <div className="text-muted">
@@ -889,12 +909,12 @@ const WishesPage: React.FC = () => {
                                             Dotyczy wyłącznie wiadomości, które NIE MAJĄ statusu "Utworzono".
                                         </div>
                                     </div>
-                                </div>
 
-                                <div className="d-flex align-items-start gap-2">
-                                    <span className="btn btn-sm btn-success py-1 px-2 flex-shrink-0">
-                                        <FontAwesomeIcon icon={faPaperPlane} />
-                                    </span>
+                                    <div className="d-flex justify-content-center align-items-center">
+                                        <span className="btn btn-sm btn-success py-1 px-2 flex-shrink-0">
+                                            <FontAwesomeIcon icon={faPaperPlane} />
+                                        </span>
+                                    </div>
                                     <div>
                                         <strong>Utwórz drafty</strong>
                                         <div className="text-muted">
@@ -903,17 +923,54 @@ const WishesPage: React.FC = () => {
                                             Dotyczy wyłącznie wiadomości, które NIE MAJĄ statusu "Utworzono".
                                         </div>
                                     </div>
-                                </div>
 
-                                <div className="d-flex align-items-start gap-2">
-                                    <span className="btn btn-sm btn-danger py-1 px-2 flex-shrink-0">
-                                        <FontAwesomeIcon icon={faRotateLeft} />
-                                    </span>
+                                    <div className="d-flex justify-content-center align-items-center">
+                                        <span className="btn btn-sm btn-danger py-1 px-2 flex-shrink-0">
+                                            <FontAwesomeIcon icon={faRotateLeft} />
+                                        </span>
+                                    </div>
                                     <div>
                                         <strong>Resetuj dane</strong>
                                         <div className="text-muted">
                                             Resetuje wszystkie życzenia: usuwa ich treść, zeruje statusy
                                             i usuwa przypisania braci. Nie usuwa adresatów ani adresów.
+                                        </div>
+                                    </div>
+
+                                    {/* Nieobowiązkowo */}
+                                    <div className="d-flex justify-content-center align-items-center">
+                                        <span className="badge bg-warning text-black py-2 px-2">
+                                            Nieobowiązkowo
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <strong>Nieobowiązkowy adresat</strong>
+                                        <div className="text-muted">
+                                            Dodaj gwiazdkę (*) na początku nazwy adresata, np.{" "}
+                                            <code className="font-monospace bg-light border rounded px-1 text-dark">
+                                                *Jan Kowalski
+                                            </code>.
+                                            W kolumnie „Forma” pojawi się żółty badge „Nieobowiązkowo”.
+                                        </div>
+                                    </div>
+
+                                    {/* Dodatkowa informacja */}
+                                    <div className="d-flex justify-content-center align-items-center">
+                                        <span className="badge bg-danger py-2 px-2">
+                                            po angielsku
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <strong>Dodatkowa informacja dla adresata</strong>
+                                        <div className="text-muted">
+                                            Wpisz dodatkową, stałą informację w nawiasach klamrowych
+                                            na końcu nazwy adresata, np.{" "}
+                                            <code className="font-monospace bg-light border rounded px-1 text-dark">
+                                                Jan Kowalski {"{po angielsku}"}
+                                            </code>.
+                                            Informacja pojawi się jako czerwony badge w kolumnie „Forma”.
                                         </div>
                                     </div>
                                 </div>
@@ -1054,6 +1111,12 @@ const WishesPage: React.FC = () => {
                                             (wish.userId === null ? "" : String(wish.userId));
 
                                         const recipientParts = splitRecipient(wish.recipient);
+
+                                        const recipientForBadge = data.admin
+                                            ? recipientDrafts[wish.id] ?? wish.recipient
+                                            : wish.recipient;
+
+                                        const hasOptionalMarker = recipientForBadge.startsWith("*");
 
                                         return (
                                             <tr key={wish.id}>
@@ -1224,6 +1287,12 @@ const WishesPage: React.FC = () => {
                                                                 </button>
                                                             )}
                                                         </div>
+
+                                                        {hasOptionalMarker && (
+                                                            <span className="badge bg-warning text-black">
+                                                                Nieobowiązkowo
+                                                            </span>
+                                                        )}
 
                                                         {recipientParts.fixed && (
                                                             <span className="badge bg-danger">
