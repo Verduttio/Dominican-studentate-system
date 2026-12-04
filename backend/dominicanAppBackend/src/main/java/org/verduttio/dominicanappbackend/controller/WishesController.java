@@ -14,6 +14,7 @@ import org.verduttio.dominicanappbackend.dto.wish.WishAdminUpdateDTO;
 import org.verduttio.dominicanappbackend.dto.wish.WishesSettingsUpdateDTO;
 import org.verduttio.dominicanappbackend.dto.wish.WishSendResultDTO;
 import org.verduttio.dominicanappbackend.dto.wish.WishesMenuStateDTO;
+import org.verduttio.dominicanappbackend.dto.wish.WishRecipientUpdateDTO;
 
 @RestController
 @RequestMapping("/api/wishes")
@@ -39,6 +40,15 @@ public class WishesController {
     @DeleteMapping("/{wishId}/claim")
     public ResponseEntity<Void> releaseWish(@PathVariable Long wishId) {
         wishService.releaseWish(wishId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{wishId}/recipient")
+    public ResponseEntity<Void> updateRecipient(
+            @PathVariable Long wishId,
+            @Valid @RequestBody WishRecipientUpdateDTO request
+    ) {
+        wishService.updateRecipient(wishId, request.recipient());
         return ResponseEntity.noContent().build();
     }
 
