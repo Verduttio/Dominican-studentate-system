@@ -13,6 +13,7 @@ import axios from "axios";
 import {backendUrl} from "../../utils/constants";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCalendarAlt, faCheck, faCopy} from "@fortawesome/free-solid-svg-icons";
+import useHttp from "../../services/UseHttp";
 
 function UserProfilePage () {
     const [showChangePassword, setShowChangePassword] = useState(false);
@@ -26,6 +27,10 @@ function UserProfilePage () {
     const [calendarLink, setCalendarLink] = useState("");
     const [copied, setCopied] = useState(false);
 
+    const [visibleObstacleEventId, setVisibleObstacleEventId] = useState<number>(-1);
+
+    const { request: requestObstacleSettings } = useHttp();
+
     // Pobierz token przy załadowaniu komponentu
     useEffect(() => {
         if (currentUser) {
@@ -37,6 +42,18 @@ function UserProfilePage () {
                 .catch(err => console.error("Nie udało się pobrać linku do kalendarza"));
         }
     }, [currentUser]);
+
+    useEffect(() => {
+        requestObstacleSettings(
+            null,
+            (data: { visibleEventId: number }) => {
+                setVisibleObstacleEventId(data.visibleEventId ?? -1);
+            },
+            false,
+            `${backendUrl}/api/special-event-obstacle-settings`,
+            'GET'
+        );
+    }, [requestObstacleSettings]);
 
     const handleCopy = () => {
         if (!calendarLink) return;
@@ -149,26 +166,27 @@ function UserProfilePage () {
                         </div>
                     </div>
 
-                    {/*<div className="d-flex justify-content-center mt-4">*/}
-                    {/*    <div className="card shadow-sm m-1" style={{ maxWidth: '820px', width: '100%' }}>*/}
-                    {/*        <div className="card-header bg-secondary text-white fw-bold">*/}
-                    {/*            <FontAwesomeIcon icon={faCalendarAlt} className="me-2" />*/}
-                    {/*            Synchronizacja z kalendarzem*/}
-                    {/*        </div>*/}
-                    {/*        <div className="card-body">*/}
-                    {/*            */}
-                    {/*        </div>*/}
-                    {/*    </div>*/}
-                    {/*</div>*/}
-
-                    <div className="d-flex justify-content-center mt-4 mb-4">
+                    <div className="d-flex justify-content-center mt-4 mb-2">
                         <h1 className="entity-header">Moje przeszkody</h1>
                     </div>
-                    <div className="d-flex justify-content-center">
-                        <button className="btn btn-success mb-2" onClick={() => {
-                            navigate("/add-obstacle/myself")
-                        }}>Dodaj przeszkodę
+                    <div className="d-flex flex-column align-items-center gap-2 mb-4">
+                        <button
+                            type="button"
+                            className="btn btn-success mb-2"
+                            onClick={() => navigate("/add-obstacle/myself")}
+                        >
+                            Dodaj przeszkodę
                         </button>
+
+                        {visibleObstacleEventId >= 0 && (
+                            <button
+                                type="button"
+                                className="btn btn-warning text-dark fw-bold shadow-sm mb-2"
+                                onClick={() => navigate(`/special-events/${visibleObstacleEventId}/obstacles`)}
+                            >
+                                Dodaj przeszkodę świąteczną
+                            </button>
+                        )}
                     </div>
                     {locationStateMessage && <AlertBox text={locationStateMessage} type={'success'} width={'500px'}/>}
                     <CurrentUserObstaclesTable/>

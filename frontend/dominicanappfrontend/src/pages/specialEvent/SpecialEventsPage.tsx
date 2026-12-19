@@ -7,20 +7,40 @@ import AlertBox from '../../components/AlertBox';
 import ConfirmDeletionPopup from '../../components/ConfirmDeletionPopup';
 import CloneEventPopup from './CloneEventPopup';
 import {
-    faFilePdf, faLink, faPencilAlt, faTrash, faCheck,
-    faClone, faTable, faFileLines
+    faFilePdf, faPencilAlt, faTrash,
+    faClone, faTable, faFileLines,
+    faEye, faEyeSlash
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { backendUrl } from '../../utils/constants'; // Import backendUrl
 import '../../components/Common.css';
+import useIsAdmin from '../../services/UseIsAdmin';
+
+type SpecialEventObstacleSettingsDTO = {
+    visibleEventId: number;
+    legend: string;
+};
 
 const SpecialEventsPage: React.FC = () => {
     const navigate = useNavigate();
     const { loading, error, request } = useHttp();
     const [events, setEvents] = useState<SpecialEvent[]>([]);
     const [eventToDelete, setEventToDelete] = useState<number | null>(null);
-    const [copiedId, setCopiedId] = useState<number | null>(null);
     const [eventToClone, setEventToClone] = useState<SpecialEvent | null>(null);
+    const { isAdmin, isAdminLoading } = useIsAdmin();
+    const [visibleObstacleEventId, setVisibleObstacleEventId] = useState<number>(-1);
+
+    const {
+        request: requestObstacleSettings,
+        loading: loadingObstacleSettings,
+        error: errorObstacleSettings
+    } = useHttp();
+
+    const {
+        request: updateObstacleVisibility,
+        loading: updatingObstacleVisibility,
+        error: errorObstacleVisibility
+    } = useHttp();
 
     const fetchEvents = () => {
         request(
@@ -39,8 +59,19 @@ const SpecialEventsPage: React.FC = () => {
 
     useEffect(() => {
         fetchEvents();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    useEffect(() => {
+        requestObstacleSettings(
+            null,
+            (data: SpecialEventObstacleSettingsDTO) => {
+                setVisibleObstacleEventId(data.visibleEventId ?? -1);
+            },
+            false,
+            `${backendUrl}/api/special-event-obstacle-settings`,
+            'GET'
+        );
+    }, [requestObstacleSettings]);
 
     const handleDelete = () => {
         if (eventToDelete) {
@@ -71,12 +102,19 @@ const SpecialEventsPage: React.FC = () => {
         );
     };
 
-    const handleCopyLink = (eventId: number) => {
-        const link = `${window.location.origin}/special-events/${eventId}/obstacles/`;
-        navigator.clipboard.writeText(link).then(() => {
-            setCopiedId(eventId);
-            setTimeout(() => setCopiedId(null), 2000);
-        });
+    const handleToggleObstacleVisibility = (eventId: number) => {
+        const newVisibleEventId =
+            visibleObstacleEventId === eventId ? -1 : eventId;
+
+        updateObstacleVisibility(
+            { specialEventId: newVisibleEventId },
+            () => {
+                setVisibleObstacleEventId(newVisibleEventId);
+            },
+            false,
+            `${backendUrl}/api/special-event-obstacle-settings/visibility`,
+            'PUT'
+        );
     };
 
     // --- LOGIKA POBIERANIA PDF ---
@@ -124,11 +162,19 @@ const SpecialEventsPage: React.FC = () => {
         downloadPdf(url, `Opisy_Oficjow_${eventName}.pdf`);
     };
 
-    if (loading && !events.length) return <LoadingSpinner />;
+    if ((loading && !events.length) || loadingObstacleSettings || isAdminLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <div className="fade-in">
-            {error && <AlertBox text={error} type="danger" width="500px" />}
+            {(error || errorObstacleSettings || errorObstacleVisibility) && (
+                <AlertBox
+                    text={error || errorObstacleSettings || errorObstacleVisibility || ""}
+                    type="danger"
+                    width="500px"
+                />
+            )}
 
             {eventToDelete && (
                 <ConfirmDeletionPopup
@@ -174,16 +220,26 @@ const SpecialEventsPage: React.FC = () => {
                                 <td>{event.endDate}</td>
                                 <td className="text-nowrap" style={{ width: '1%' }}>
                                     <div className="d-flex gap-1 justify-content-center">
-                                        {/* 1. KOPIOWANIE LINKU */}
+                                        {/* 1. Pokazywanie i ukrywanie przycisku przeszkód */}
                                         <button
-                                            className={`btn btn-sm ${copiedId === event.id ? 'btn-success' : 'btn-primary'}`}
-                                            onClick={() => handleCopyLink(event.id)}
-                                            title="Link do formularza przeszkód"
+                                            className={`btn btn-sm ${
+                                                visibleObstacleEventId === event.id
+                                                    ? 'btn-secondary'
+                                                    : 'btn-primary'
+                                            }`}
+                                            onClick={() => handleToggleObstacleVisibility(event.id)}
+                                            disabled={updatingObstacleVisibility}
+                                            title={
+                                                visibleObstacleEventId === event.id
+                                                    ? "Ukryj formularz przeszkód"
+                                                    : "Pokaż formularz przeszkód"
+                                            }
                                         >
-                                            <div className="d-flex align-items-center gap-1">
-                                                <FontAwesomeIcon icon={copiedId === event.id ? faCheck : faLink} />
-                                                <span>PRZESZKODY</span>
-                                            </div>
+                                            <FontAwesomeIcon
+                                                icon={visibleObstacleEventId === event.id ? faEyeSlash : faEye}
+                                                className="me-1"
+                                            />
+                                            {visibleObstacleEventId === event.id ? "Ukryj" : "Pokaż"}
                                         </button>
 
                                         {/* --- SEKCJA PDF --- */}
