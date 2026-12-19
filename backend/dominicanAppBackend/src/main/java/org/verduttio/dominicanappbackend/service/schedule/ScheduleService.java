@@ -1459,7 +1459,11 @@ public class ScheduleService {
         List<Schedule> allEventSchedules = scheduleRepository.findByUserIdInAndDateBetweenOrderByTask_SupervisorRole_SortOrderAscTask_SortOrderAsc(userIds, event.getStartDate(), event.getEndDate());
         Map<Long, Long> totalAssignmentsMap = allEventSchedules.stream()
                 .filter(s -> s.getTask().getSupervisorRole().getName().equals(roleName))
-                .filter(s -> s.getTaskSection() != null)
+                .filter(s ->
+                        s.getTaskSection() != null ||
+                                s.getTask().getTaskSections() == null ||
+                                s.getTask().getTaskSections().isEmpty()
+                )
                 .collect(Collectors.groupingBy(s -> s.getUser().getId(), Collectors.counting()));
         // -------------------------------------
 
