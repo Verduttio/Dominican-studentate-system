@@ -1483,8 +1483,15 @@ public class ScheduleService {
         // A. Grafiki na ten tydzień dla wszystkich userów
         List<Schedule> allSchedulesThisWeekRaw = scheduleRepository.findByUserIdInAndDateBetweenOrderByTask_SupervisorRole_SortOrderAscTask_SortOrderAsc(userIds, weekStart, weekEnd);
 
-        // --- ZMIANA: Nie ignorujemy wpisów z nullem (z normalnego tygodnia / całodniowe) ---
-        List<Schedule> allSchedulesThisWeek = allSchedulesThisWeekRaw;
+        // Pomijamy całodniowe wpisy zwykłego tygodnia,
+        // jeśli dane oficjum ma w konfiguracji pory dnia.
+        List<Schedule> allSchedulesThisWeek = allSchedulesThisWeekRaw.stream()
+                .filter(s ->
+                        s.getTaskSection() != null ||
+                                s.getTask().getTaskSections() == null ||
+                                s.getTask().getTaskSections().isEmpty()
+                )
+                .collect(Collectors.toList());
 
         // B. Przeszkody na dzisiaj
         List<Obstacle> allObstaclesToday = obstacleRepository.findActiveObstaclesForUsersOnDate(userIds, date);
