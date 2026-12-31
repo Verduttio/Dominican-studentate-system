@@ -892,21 +892,19 @@ public class ScheduleService {
                         Comparator<DayOfWeek> customOrderComparator = Comparator
                                 .comparingInt(day -> (day.getValue() % DayOfWeek.values().length));
 
-                        // If there is any feast in the week,
-                        // then the string should be: task.name (days of week when assign)
-                        // even if the task occurs on all days of the week.
-                        if (weekWithFeast && occurrences.size() != task.getDaysOfWeek().size()) {
-                            String daysOfWeekString = occurrences.stream().sorted(customOrderComparator)
+                        boolean isSundayTask = task.getDaysOfWeek().size() == 1
+                                && task.getDaysOfWeek().contains(DayOfWeek.SUNDAY);
+
+                        boolean shouldShowDays = isSundayTask
+                                ? weekWithFeast
+                                : occurrences.size() != task.getDaysOfWeek().size();
+
+                        if (shouldShowDays) {
+                            String daysOfWeekString = occurrences.stream()
+                                    .sorted(customOrderComparator)
                                     .map(dayOfWeekAbbreviations::get)
                                     .collect(Collectors.joining(", "));
-                            return task.getNameAbbrev() + " (" + daysOfWeekString + ")";
-                        }
 
-
-                        if (occurrences.size() < task.getDaysOfWeek().size()) {
-                            String daysOfWeekString = occurrences.stream().sorted(customOrderComparator)
-                                    .map(dayOfWeekAbbreviations::get)
-                                    .collect(Collectors.joining(", "));
                             return task.getNameAbbrev() + " (" + daysOfWeekString + ")";
                         } else {
                             return task.getNameAbbrev();
