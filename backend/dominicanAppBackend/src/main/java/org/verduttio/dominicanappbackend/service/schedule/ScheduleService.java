@@ -900,10 +900,46 @@ public class ScheduleService {
                                 : occurrences.size() != task.getDaysOfWeek().size();
 
                         if (shouldShowDays) {
-                            String daysOfWeekString = occurrences.stream()
+                            List<DayOfWeek> sortedOccurrences = occurrences.stream()
                                     .sorted(customOrderComparator)
-                                    .map(dayOfWeekAbbreviations::get)
-                                    .collect(Collectors.joining(", "));
+                                    .collect(Collectors.toList());
+
+                            boolean isWholeWeekTask =
+                                    task.getDaysOfWeek().size() == DayOfWeek.values().length;
+
+                            String daysOfWeekString;
+
+                            // Oficjum całotygodniowe: 5 lub 6 wystąpień – pokazujemy dni bez oficjum.
+                            if (isWholeWeekTask && (occurrences.size() == 5 || occurrences.size() == 6)) {
+                                String missingDays = task.getDaysOfWeek().stream()
+                                        .filter(day -> !occurrences.contains(day))
+                                        .sorted(customOrderComparator)
+                                        .map(dayOfWeekAbbreviations::get)
+                                        .collect(Collectors.joining(", "));
+
+                                daysOfWeekString = "bez " + missingDays;
+
+                                // Oficjum całotygodniowe: 2–4 kolejne dni – skracamy do zakresu.
+                            } else if (isWholeWeekTask
+                                    && occurrences.size() >= 2
+                                    && occurrences.size() <= 4
+                                    && sortedOccurrences.stream()
+                                    .skip(1)
+                                    .allMatch(day -> {
+                                        int index = sortedOccurrences.indexOf(day);
+                                        return sortedOccurrences.get(index - 1).plus(1).equals(day);
+                                    })) {
+
+                                daysOfWeekString =
+                                        dayOfWeekAbbreviations.get(sortedOccurrences.get(0))
+                                                + "-"
+                                                + dayOfWeekAbbreviations.get(sortedOccurrences.get(sortedOccurrences.size() - 1));
+
+                            } else {
+                                daysOfWeekString = sortedOccurrences.stream()
+                                        .map(dayOfWeekAbbreviations::get)
+                                        .collect(Collectors.joining(", "));
+                            }
 
                             return task.getNameAbbrev() + " (" + daysOfWeekString + ")";
                         } else {
