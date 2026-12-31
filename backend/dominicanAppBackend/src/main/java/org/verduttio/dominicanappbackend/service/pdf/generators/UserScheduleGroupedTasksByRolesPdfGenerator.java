@@ -63,13 +63,26 @@ public class UserScheduleGroupedTasksByRolesPdfGenerator extends AbstractPdfGene
         table.draw();
     }
 
+    private boolean isDayGroupedEntry(String task) {
+        return task != null
+                && task.matches("^(Nd|Pn|Wt|Śr|Cz|Pt|So):\\s*.*");
+    }
 
-    private String createTasksString(List<String> tasks) {
-        if (tasks != null) {
-            return String.join(", ", tasks);
-        } else {
+    private String createTasksString(List<String> tasks, Role role) {
+        if (tasks == null || tasks.isEmpty()) {
             return "";
         }
+
+        String groupName = role.getAssignedTasksGroupName();
+
+        boolean isTaceOrKomunie = groupName != null
+                && (groupName.trim().equalsIgnoreCase("Tace")
+                || groupName.trim().equalsIgnoreCase("Komunie"));
+
+        boolean tasksAreGroupedByDay = isTaceOrKomunie
+                && tasks.stream().allMatch(this::isDayGroupedEntry);
+
+        return String.join(tasksAreGroupedByDay ? "<br>" : ", ", tasks);
     }
 
     private String[] createHeaderRow() {
@@ -82,7 +95,9 @@ public class UserScheduleGroupedTasksByRolesPdfGenerator extends AbstractPdfGene
 
     private String[] createDataRow(String fullName, GroupedTasksByRolesInScheduleInfoForUser groupedSchedule) {
         List<String> taskGroups = rolesVisibleInPrints.stream()
-                .map(role -> createTasksString(groupedSchedule.groupedTasksInfoStrings().get(role.getName())))
+                .map(role -> createTasksString(
+                        groupedSchedule.groupedTasksInfoStrings().get(role.getName()),
+                        role))
                 .toList();
 
         return Stream.concat(

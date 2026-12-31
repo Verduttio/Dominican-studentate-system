@@ -823,6 +823,48 @@ public class ScheduleService {
                     DayOfWeek.SATURDAY, "So"
             );
 
+            // Special formatting for Tace and Komunie in weeks with a feast
+            String assignedTasksGroupName = role.getAssignedTasksGroupName();
+
+            if (weekWithFeast
+                    && assignedTasksGroupName != null
+                    && (assignedTasksGroupName.trim().equalsIgnoreCase("Tace")
+                    || assignedTasksGroupName.trim().equalsIgnoreCase("Komunie"))) {
+
+                List<DayOfWeek> daysInOrder = List.of(
+                        DayOfWeek.SUNDAY,
+                        DayOfWeek.MONDAY,
+                        DayOfWeek.TUESDAY,
+                        DayOfWeek.WEDNESDAY,
+                        DayOfWeek.THURSDAY,
+                        DayOfWeek.FRIDAY,
+                        DayOfWeek.SATURDAY
+                );
+
+                List<String> tasksByDays = daysInOrder.stream()
+                        .map(day -> {
+                            List<String> tasksForDay = filteredSchedules.stream()
+                                    .filter(schedule -> schedule.getDate().getDayOfWeek() == day)
+                                    .map(Schedule::getTask)
+                                    .distinct()
+                                    .sorted(Comparator.comparing(Task::getSortOrder))
+                                    .map(Task::getNameAbbrev)
+                                    .toList();
+
+                            if (tasksForDay.isEmpty()) {
+                                return null;
+                            }
+
+                            return dayOfWeekAbbreviations.get(day) + ": "
+                                    + String.join(", ", tasksForDay);
+                        })
+                        .filter(Objects::nonNull)
+                        .toList();
+
+                groupedTasksInfoStrings.put(role.getName(), tasksByDays);
+                continue;
+            }
+
             // Create a map of tasks and their DaysOfWeek assigns from task.date
             // Example: {task: [MONDAY, WEDNESDAY, FRIDAY], task2: [TUESDAY, THURSDAY]}
             Map<Task, Set<DayOfWeek>> taskDaysWhenItIsAssignedInSchedule = filteredSchedules.stream()
