@@ -57,6 +57,10 @@ const UsersGroupedTasksScheduleTable: React.FC<Props> = ({
                                         <td key={role.name}>
                                             <FormattedTaskList
                                                 tasks={info.groupedTasksInfoStrings.get(role.name) || []}
+                                                groupByDay={
+                                                    role.assignedTasksGroupName?.trim().toLowerCase() === 'tace' ||
+                                                    role.assignedTasksGroupName?.trim().toLowerCase() === 'komunie'
+                                                }
                                             />
                                         </td>
                                     ))}
