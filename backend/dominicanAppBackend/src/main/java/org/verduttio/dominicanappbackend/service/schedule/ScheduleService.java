@@ -776,19 +776,52 @@ public class ScheduleService {
                     // SUNDAY, MONDAY, ..., SATURDAY order
                     Comparator<DayOfWeek> customOrderComparator = Comparator
                             .comparingInt(day -> (day.getValue() % DayOfWeek.values().length));
-                    if (weekWithFeast && occurrences.size() != 7) {
-                        String daysOfWeekString = occurrences.stream().sorted(customOrderComparator)
-                                .map(dayOfWeekAbbreviations::get)
-                                .collect(Collectors.joining(", "));
-                        return user.getName() + " " + user.getSurname() + " (" + daysOfWeekString + ")";
-                    }
+                    boolean shouldShowDays = (weekWithFeast && occurrences.size() != 7)
+                            || occurrences.size() < taskDaysOfWeekCount;
 
+                    if (shouldShowDays) {
+                        List<DayOfWeek> sortedOccurrences = occurrences.stream()
+                                .sorted(customOrderComparator)
+                                .collect(Collectors.toList());
 
-                    if (occurrences.size() < taskDaysOfWeekCount) {
-                        String daysOfWeekString = occurrences.stream().sorted(customOrderComparator)
-                                .map(dayOfWeekAbbreviations::get)
-                                .collect(Collectors.joining(", "));
-                        return user.getName() + " " + user.getSurname() + " (" + daysOfWeekString + ")";
+                        boolean isWholeWeekTask = taskDaysOfWeekCount == 7;
+
+                        String daysOfWeekString;
+
+                        // Oficjum całotygodniowe: 5 lub 6 wystąpień – pokazujemy dni bez oficjum.
+                        if (isWholeWeekTask && (occurrences.size() == 5 || occurrences.size() == 6)) {
+                            String missingDays = Arrays.stream(DayOfWeek.values())
+                                    .filter(day -> !occurrences.contains(day))
+                                    .sorted(customOrderComparator)
+                                    .map(dayOfWeekAbbreviations::get)
+                                    .collect(Collectors.joining(", "));
+
+                            daysOfWeekString = "bez " + missingDays;
+
+                            // Oficjum całotygodniowe: 2–4 kolejne dni – skracamy do zakresu.
+                        } else if (isWholeWeekTask
+                                && occurrences.size() >= 2
+                                && occurrences.size() <= 4
+                                && sortedOccurrences.stream()
+                                .skip(1)
+                                .allMatch(day -> {
+                                    int index = sortedOccurrences.indexOf(day);
+                                    return sortedOccurrences.get(index - 1).plus(1).equals(day);
+                                })) {
+
+                            daysOfWeekString =
+                                    dayOfWeekAbbreviations.get(sortedOccurrences.get(0))
+                                            + "-"
+                                            + dayOfWeekAbbreviations.get(sortedOccurrences.get(sortedOccurrences.size() - 1));
+
+                        } else {
+                            daysOfWeekString = sortedOccurrences.stream()
+                                    .map(dayOfWeekAbbreviations::get)
+                                    .collect(Collectors.joining(", "));
+                        }
+
+                        return user.getName() + " " + user.getSurname()
+                                + " (" + daysOfWeekString + ")";
                     } else {
                         return user.getName() + " " + user.getSurname();
                     }
