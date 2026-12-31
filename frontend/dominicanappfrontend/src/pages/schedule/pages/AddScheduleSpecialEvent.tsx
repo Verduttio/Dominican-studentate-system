@@ -362,21 +362,19 @@ function AddScheduleSpecialEvent() {
 
     useEffect(() => {
         if (!event) return;
-        requestObstacles(null, (data: Obstacle[]) => {
-            const eventStart = new Date(event.startDate);
-            const eventEnd = new Date(event.endDate);
 
-            const approvedForEvent = data.filter(obs => {
-                if (obs.status !== 'APPROVED') return false;
-                const obsStart = new Date(obs.fromDate);
-                const obsEnd = new Date(obs.toDate);
-                return obsStart <= eventEnd && obsEnd >= eventStart;
-            });
+        const from = format(parseISO(event.startDate), 'dd-MM-yyyy');
+        const to = format(parseISO(event.endDate), 'dd-MM-yyyy');
 
-            approvedForEvent.sort((a, b) => new Date(a.fromDate).getTime() - new Date(b.fromDate).getTime());
-
-            setEventObstacles(approvedForEvent);
-        }, false, `${backendUrl}/api/obstacles`, 'GET');
+        requestObstacles(
+            null,
+            (data: Obstacle[]) => {
+                setEventObstacles(data);
+            },
+            false,
+            `${backendUrl}/api/obstacles/approved/range?from=${from}&to=${to}`,
+            'GET'
+        );
     }, [event, requestObstacles]);
 
     useEffect(() => {

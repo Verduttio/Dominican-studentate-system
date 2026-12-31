@@ -7,8 +7,20 @@ import AlertBox from "../../components/AlertBox";
 import { eachDayOfInterval, format, parseISO } from "date-fns";
 import { pl } from "date-fns/locale";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faXmark, faCheckCircle, faCalendarDay, faBriefcase, faTrash, faHandPointer, faChurch, faCommentDots } from "@fortawesome/free-solid-svg-icons";
+import { faXmark, faCheckCircle, faCalendarDay, faBriefcase, faTrash, faHandPointer, faChurch, faCommentDots, faPencilAlt } from "@fortawesome/free-solid-svg-icons";
 import { Task, SpecialEvent, User, Obstacle, ObstacleStatus, obstacleStatusTranslation, TaskSection } from "../../models/Interfaces";
+
+type SpecialEventObstacleSettingsDTO = {
+    visibleEventId: number;
+    legend: string;
+};
+
+const renderLegend = (text: string) =>
+    text.split(/(\*[^*]+\*)/g).map((part, index) =>
+        part.startsWith("*") && part.endsWith("*") && part.length > 2
+            ? <strong key={index}>{part.slice(1, -1)}</strong>
+            : <React.Fragment key={index}>{part}</React.Fragment>
+    );
 
 function SpecialEventObstacleForm() {
     const { eventId } = useParams<{ eventId: string }>();
@@ -20,6 +32,9 @@ function SpecialEventObstacleForm() {
     const [sections, setSections] = useState<TaskSection[]>([]);
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [myObstacles, setMyObstacles] = useState<Obstacle[]>([]);
+    const [obstacleLegend, setObstacleLegend] = useState<string>("");
+    const [isEditingLegend, setIsEditingLegend] = useState(false);
+    const [editedLegend, setEditedLegend] = useState("");
 
     // --- SEKCJA 1: PORY DNIA I OFICJA OGÓLNE ---
     const [selectedMatrix, setSelectedMatrix] = useState<Record<string, number[]>>({}); // data -> ID sekcji
@@ -42,13 +57,24 @@ function SpecialEventObstacleForm() {
     const { request: requestMyObstacles, loading: loadingMyObstacles } = useHttp();
     const { request: submitRequest, loading: submitLoading, error: submitError } = useHttp();
     const { request: deleteObstacleRequest } = useHttp();
+    const { request: requestObstacleSettings } = useHttp();
+    const { request: updateObstacleLegend, loading: savingObstacleLegend, error: errorObstacleLegend } = useHttp();
 
     // 0. Inicjalizacja danych bazowych
     useEffect(() => {
         requestCurrentUser(null, (data: User) => setCurrentUser(data), false, `${backendUrl}/api/users/current`, 'GET');
         requestEvent(null, (data: SpecialEvent) => setEvent(data), false, `${backendUrl}/api/special-events/${eventId}`, 'GET');
         requestSections(null, (data: TaskSection[]) => setSections(data), false, `${backendUrl}/api/task-sections`, 'GET');
-    }, [eventId, requestCurrentUser, requestEvent, requestSections]);
+        requestObstacleSettings(
+            null,
+            (data: SpecialEventObstacleSettingsDTO) => {
+                setObstacleLegend(data.legend ?? "");
+            },
+            false,
+            `${backendUrl}/api/special-event-obstacle-settings`,
+            'GET'
+        );
+    }, [eventId, requestCurrentUser, requestEvent, requestSections, requestObstacleSettings]);
 
     // 1. Pobierz zadania
     useEffect(() => {
@@ -289,6 +315,19 @@ function SpecialEventObstacleForm() {
         }
     };
 
+    const handleSaveObstacleLegend = () => {
+        updateObstacleLegend(
+            { legend: editedLegend },
+            () => {
+                setObstacleLegend(editedLegend);
+                setIsEditingLegend(false);
+            },
+            false,
+            `${backendUrl}/api/special-event-obstacle-settings/legend`,
+            'PUT'
+        );
+    };
+
     // --- RENDEROWANIE ---
     if (loadingEvent || loadingTasks || loadingUser || loadingSections) return <LoadingSpinner />;
     if (errorEvent) return <AlertBox type="danger" width="100%" text={errorEvent} />;
@@ -380,13 +419,84 @@ function SpecialEventObstacleForm() {
                             </div>
 
                             <div className="alert alert-secondary border-0 shadow-sm p-3 mb-4" style={{ fontSize: '0.9rem' }}>
-                                <h6 className="fw-bold mb-2"><i className="bi bi-info-circle me-2"></i>Legenda pór dnia:</h6>
-                                <ul className="list-unstyled mb-0">
-                                    <li><strong>🌅 Rano:</strong> czas do śniadania włącznie.</li>
-                                    <li><strong>☀️ Przedpołudnie:</strong> między śniadaniem a horką.</li>
-                                    <li><strong>⛪ Popołudnie:</strong> od horki włącznie.</li>
-                                    <li><strong>🌙 Wieczór:</strong> od nieszporów włącznie</li>
-                                </ul>
+                                <div className="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 className="fw-bold mb-0">
+                                        <i className="bi bi-info-circle me-2"></i>Legenda pór dnia:
+                                    </h6>
+
+                                    {currentUser.roles?.some(role => role.name === 'ROLE_ADMIN') && !isEditingLegend && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-secondary"
+                                            onClick={() => {
+                                                setEditedLegend(obstacleLegend);
+                                                setIsEditingLegend(true);
+                                            }}
+                                            title="Edytuj legendę"
+                                        >
+                                            <FontAwesomeIcon icon={faPencilAlt} />
+                                        </button>
+                                    )}
+                                </div>
+
+                                {isEditingLegend ? (
+                                    <>
+                                        <textarea
+                                            className="form-control mb-2"
+                                            rows={4}
+                                            maxLength={255}
+                                            value={editedLegend}
+                                            onChange={(e) => setEditedLegend(e.target.value)}
+                                        />
+
+                                        <div className="form-text mb-2">
+                                            Tekst otoczony gwiazdkami (*w ten sposób*) będzie pogrubiony.
+                                            Maksymalnie 255 znaków.
+                                        </div>
+
+                                        <div className="d-flex gap-2">
+                                            <button
+                                                type="button"
+                                                className="btn btn-success btn-sm"
+                                                onClick={handleSaveObstacleLegend}
+                                                disabled={savingObstacleLegend}
+                                            >
+                                                <FontAwesomeIcon icon={faCheckCircle} className="me-1" />
+                                                {savingObstacleLegend ? "Zapisywanie..." : "Zapisz"}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="btn btn-secondary btn-sm"
+                                                onClick={() => setIsEditingLegend(false)}
+                                                disabled={savingObstacleLegend}
+                                            >
+                                                <FontAwesomeIcon icon={faXmark} className="me-1" />
+                                                Anuluj
+                                            </button>
+                                        </div>
+                                    </>
+                                ) : (
+                                    obstacleLegend ? (
+                                        <div style={{ whiteSpace: 'pre-line' }}>
+                                            {renderLegend(obstacleLegend)}
+                                        </div>
+                                    ) : (
+                                        <p className="text-muted mb-0">
+                                            Legenda nie została jeszcze ustawiona.
+                                        </p>
+                                    )
+                                )}
+
+                                {errorObstacleLegend && (
+                                    <div className="mt-2">
+                                        <AlertBox
+                                            type="danger"
+                                            width="100%"
+                                            text={errorObstacleLegend}
+                                        />
+                                    </div>
+                                )}
                             </div>
 
                             {/* CHECKBOX DO ROZWIJANIA KONKRETNYCH ZADAŃ */}
